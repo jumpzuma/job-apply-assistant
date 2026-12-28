@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>求职投递助手 · 五平台指挥台</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div>
+        <p class="eyebrow">分平台额度 · 单平台单领跑 · 全局熔断</p>
+        <h1>五平台自动投递指挥台</h1>
+      </div>
+      <button id="refreshBtn" class="icon-btn" type="button" title="刷新">↻</button>
+    </header>
+
+    <div class="notice">
+      自动巡航会翻页并点击页面上的投递按钮，可能导致限流、降权或封号。同一平台同时只允许一个标签页自动巡航；五个平台可并行。每个平台有独立本地额度，页面提示平台自身达上限时会提前熔断该平台。遇到验证码、频控或环境异常会停止，需在本面板手动解除。
+    </div>
+
+    <div class="actions">
+      <button id="startSelected" class="btn primary" type="button">启动已勾选平台</button>
+      <button id="syncProgress" class="btn" type="button">同步已打开页面进展</button>
+      <button id="stopAll" class="btn danger" type="button">全部停止</button>
+      <button id="clearQueue" class="btn" type="button">清空旧版队列</button>
+      <button id="openOptions" class="btn" type="button">设置</button>
+    </div>
+    <div id="actionTip" class="tip"></div>
+    <div id="directionLine" class="quota"></div>
+
+    <section>
+      <div class="section-title"><span>平台额度与熔断状态</span><button id="resetAll" class="link-btn" type="button">解除全部熔断</button></div>
+      <div id="platformGrid" class="platform-grid"></div>
+    </section>
+
+    <section>
+      <div class="section-title"><span>已打开的招聘标签页</span><span class="muted">同一平台只启动一个领跑页</span></div>
+      <div id="tabList" class="tab-list"></div>
+    </section>
+
+    <footer class="foot">
+      只通过当前页面可见 DOM 操作，不读 Cookie，不绕过验证码。投递进展先支持 BOSS直聘和智联招聘：请在已登录的沟通、消息或投递记录页点击同步；扩展只记录页面明确显示且能匹配到已投岗位的状态。
+    </footer>
+  </main>
+  <script src="defaults.js"></script>
+  <script src="adapters.js"></script>
+  <script src="progress.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

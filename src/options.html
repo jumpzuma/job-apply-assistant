@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>求职投递助手 · 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">本地优先 · 人工确认</p>
+        <h1>求职投递助手</h1>
+        <p class="lead">扩展只读取你当前打开的招聘页面，支持 BOSS直聘、猎聘、前程无忧、智联招聘和脉脉页面适配。不会读取 Cookie、调用招聘平台内部接口、自动翻页或自动发送简历。</p>
+      </div>
+      <button id="resetBtn" class="btn ghost" type="button">恢复默认</button>
+    </header>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>投递方向与个人摘要</h2>
+          <p>方向可以自由新增、复制、重命名和删除；每次自动巡航会锁定启动时的方向并在职位列表页内逐岗投递，运行中不能切换。请勿填写手机号、邮箱、身份证号、密码或 Cookie。</p>
+        </div>
+      </div>
+      <div class="grid two">
+        <label>
+          <span>当前编辑的方向规则（下面词表跟随它）</span>
+          <select id="activeTrack"></select>
+        </label>
+        <div class="span-2">
+          <p class="group-title">各平台独立记住投递方向</p>
+          <div class="grid two">
+            <label><span>BOSS直聘</span><select id="platformTrackBoss" class="platform-track"></select></label>
+            <label><span>猎聘</span><select id="platformTrackLiepin" class="platform-track"></select></label>
+            <label><span>前程无忧 / 51job</span><select id="platformTrack51job" class="platform-track"></select></label>
+            <label><span>智联招聘</span><select id="platformTrackZhaopin" class="platform-track"></select></label>
+            <label><span>脉脉</span><select id="platformTrackMaimai" class="platform-track"></select></label>
+          </div>
+        </div>
+        <label class="span-2">
+          <span>个人经历摘要（用于匹配与生成招呼语）</span>
+          <textarea id="profileSummary" rows="5" placeholder="例如：教育背景、核心技能、代表项目和求职方向。只填写你愿意提供给模型的内容，不要填写联系方式、密码或 Cookie。"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2 id="trackHeading">方向规则</h2>
+          <p>关键词用逗号分隔，保存后完全按你填写的内容生效，不再自动补回已删除的词。匹配分完全在本地计算；排除词只会扣分并显示警告，不会偷偷向平台发送任何内容。</p>
+        </div>
+      </div>
+      <div class="grid two">
+        <label class="span-2">
+          <span>方向名称</span>
+          <input id="trackLabel" type="text" placeholder="例如：AI / 数据 / 用户">
+        </label>
+        <label class="span-2">
+          <span>潜在线索词（只决定是否打开详情补全，不直接加方向分）</span>
+          <textarea id="potentialKeywords" rows="3"></textarea>
+        </label>
+        <label class="span-2">
+          <span>方向词（岗位名、标签或正文任一命中即算方向匹配）</span>
+          <textarea id="mustKeywords" rows="4"></textarea>
+        </label>
+        <label class="span-2">
+          <span>能力 / 经历 / 辅助方向词（命中加分，不单独决定方向）</span>
+          <textarea id="positiveSkills" rows="3"></textarea>
+        </label>
+        <label class="span-2">
+          <span>排除词 · 岗位名或公司名</span>
+          <textarea id="excludeKeywords" rows="3"></textarea>
+        </label>
+        <label class="span-2">
+          <span>排除词 · 岗位描述正文</span>
+          <textarea id="excludeInJd" rows="3"></textarea>
+        </label>
+        <label>
+          <span>城市（逗号分隔）</span>
+          <input id="cities" type="text">
+        </label>
+        <div class="grid two compact">
+          <label>
+            <span>薪资下限 K/月</span>
+            <input id="salaryMin" type="number" min="0" step="1">
+          </label>
+          <label>
+            <span>薪资上限 K/月</span>
+            <input id="salaryMax" type="number" min="0" step="1">
+          </label>
+        </div>
+        <label class="span-2">
+          <span>自定义招呼语模板（{title} 会替换成岗位名；选择“自定义”自动话术时使用）</span>
+          <textarea id="greetingTemplate" rows="4"></textarea>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="saveTrackBtn" class="btn primary" type="button">保存方向与摘要</button>
+        <button id="addTrackBtn" class="btn" type="button">新增方向</button>
+        <button id="deleteTrackBtn" class="btn ghost" type="button">删除当前方向</button>
+        <span id="trackTip" class="tip"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>企业类型与规模筛选</h2>
+          <p>依据岗位卡片或详情中可见的“央企/国企/外企/合资/民营”和规模标签识别；页面没有标注时记为未知，不会凭空猜测。未勾选的企业性质或规模会在投递前直接跳过，默认不投微型企业（少于20人）。</p>
+        </div>
+      </div>
+      <div class="grid two">
+        <div>
+          <p class="group-title">企业性质</p>
+          <div class="checks">
+            <label class="check"><input id="cfCentralSoe" type="checkbox"> 央企 / 中央企业</label>
+            <label class="check"><input id="cfSoe" type="checkbox"> 国企 / 国有控股</label>
+            <label class="check"><input id="cfForeign" type="checkbox"> 外企 / 外商独资</label>
+            <label class="check"><input id="cfJv" type="checkbox"> 中外合资</label>
+            <label class="check"><input id="cfPrivate" type="checkbox"> 民营 / 私营 / 其他明确标注</label>
+          </div>
+        </div>
+        <div>
+          <p class="group-title">企业规模</p>
+          <div class="checks">
+            <label class="check"><input id="cfMicro" type="checkbox"> 微型（少于20人）</label>
+            <label class="check"><input id="cfSmall" type="checkbox"> 小型（20-99人）</label>
+            <label class="check"><input id="cfMedium" type="checkbox"> 中型（100-999人）</label>
+            <label class="check"><input id="cfLarge" type="checkbox"> 大型（1000人以上）</label>
+            <label class="check"><input id="cfUnknown" type="checkbox"> 保留企业性质/规模未知的岗位</label>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="saveCompanyBtn" class="btn primary" type="button">保存企业筛选</button>
+        <span id="companyTip" class="tip"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>自动巡航（高风险，默认手动启动）</h2>
+          <p>自动巡航会按当前方向、本地最低分和企业筛选，自动翻页并点击当前页面可见的“立即沟通 / 投递”按钮。每个平台独立计算每日额度：某平台达到上限后只停该平台，其他平台继续，第二天按本地日期自动重置。它不绕过验证码或风控；遇到登录、验证码、频控、“环境异常”会停止。</p>
+        </div>
+      </div>
+      <div class="grid three">
+        <label>
+          <span>BOSS直聘每日上限</span>
+          <input id="autoLimitBoss" type="number" min="1" max="200" step="1">
+        </label>
+        <label>
+          <span>猎聘每日上限</span>
+          <input id="autoLimitLiepin" type="number" min="1" max="200" step="1">
+        </label>
+        <label>
+          <span>前程无忧每日上限</span>
+          <input id="autoLimit51job" type="number" min="1" max="200" step="1">
+        </label>
+        <label>
+          <span>智联招聘每日上限</span>
+          <input id="autoLimitZhaopin" type="number" min="1" max="200" step="1">
+        </label>
+        <label>
+          <span>脉脉每日上限</span>
+          <input id="autoLimitMaimai" type="number" min="1" max="200" step="1">
+        </label>
+        <label>
+          <span>自动投递最低本地分</span>
+          <input id="autoMinScore" type="number" min="0" max="100" step="1">
+        </label>
+        <label>
+          <span>自动投递招呼语</span>
+          <select id="autoGreetingMode">
+            <option value="platform">使用平台默认招呼语</option>
+            <option value="custom">点击后追发我编写的当前方向话术</option>
+          </select>
+        </label>
+        <label>
+          <span>最多自动翻页</span>
+          <input id="autoMaxPages" type="number" min="1" max="50" step="1">
+        </label>
+        <label>
+          <span>僵尸岗位活跃阈值（天）</span>
+          <input id="autoZombieDays" type="number" min="3" max="90" step="1">
+        </label>
+        <label>
+          <span>点击间隔下限（毫秒）</span>
+          <input id="autoDelayMin" type="number" min="1500" max="60000" step="500">
+        </label>
+        <label>
+          <span>点击间隔上限（毫秒）</span>
+          <input id="autoDelayMax" type="number" min="1500" max="60000" step="500">
+        </label>
+        <div class="hint span-3">默认各平台 150/日，平台之间不共享额度。岗位名/公司或 JD 命中明确排除词、页面出现“已下线/停止招聘/已招满/职位关闭”，以及中度、高度僵尸风险的岗位会直接跳过，不参与投递。BOSS 只使用“立即沟通/继续沟通”，不会点击“投递简历”。</div>
+        <div class="hint span-3">这里的数值是扩展本地额度；各招聘平台自身还可能限制每日沟通/投递次数。一旦页面提示“今日沟通人数已达上限”“投递次数已用完”等，扩展会立即停止并熔断该平台，即使本地额度尚未用完也不会继续。</div>
+        <div class="hint span-3">“平台默认”只点击平台原生沟通/投递按钮，不额外发消息；“自定义”会在点击后尝试把当前方向填写的招呼语发送到聊天输入框。BOSS 等平台若点击时已自动发出账号默认招呼语，自定义内容可能作为第二条追加消息。找不到输入框时会保留平台投递结果并继续。</div>
+      </div>
+      <div class="actions">
+        <button id="saveAutoBtn" class="btn primary" type="button">保存自动巡航设置</button>
+        <span id="autoTip" class="tip"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>可选 AI 精排与质量闸门（非必需）</h2>
+          <p><strong>不填写 API Key 也能完整使用手动扫描、企业/僵尸过滤、自动巡航、多平台指挥台和分平台额度。</strong> 以下功能全部是可选增强：手动点“AI精排”才立即请求；只有你另行勾选“自动巡航启用 AI 质量闸门”后，自动模式才会在每页点击前调用模型。填写 Key 并保存时才会请求对应 API 域名的浏览器授权，不填写则不会申请任何 AI 域名权限。API Key 明文保存在本机扩展存储中。</p>
+        </div>
+      </div>
+      <div class="grid three">
+        <label>
+          <span>模型服务</span>
+          <select id="aiProvider">
+            <option value="deepseek">DeepSeek</option>
+            <option value="openai">OpenAI（ChatGPT）</option>
+          </select>
+        </label>
+        <label>
+          <span>模型名</span>
+          <input id="aiModel" type="text" placeholder="deepseek-chat">
+        </label>
+        <label class="span-3">
+          <span>API Key</span>
+          <input id="aiApiKey" type="password" autocomplete="off" placeholder="仅保存在本机；不填写则只使用本地规则">
+        </label>
+        <label>
+          <span>自动投递最低 AI 分（启用闸门时生效）</span>
+          <input id="autoAiMinScore" type="number" min="0" max="100" step="1">
+        </label>
+        <label>
+          <span>每页最多 AI 评估岗位数</span>
+          <input id="autoAiMaxPerPage" type="number" min="1" max="30" step="1">
+        </label>
+        <div class="span-3">
+          <label class="check"><input id="autoAiGate" type="checkbox"> 自动巡航启用 AI 质量闸门（默认关闭；开启且配置 Key 后，AI 分不足不点击；有 Key 但请求失败时停止本次巡航）</label>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="saveAiBtn" class="btn primary" type="button">保存 AI 设置</button>
+        <span id="aiTip" class="tip"></span>
+      </div>
+    </section>
+
+    <footer class="privacy">
+      <strong>权限说明：</strong><code>storage</code> 保存本机设置；<code>tabs</code> 仅用于五平台指挥台发现已打开的招聘标签页并发送启动/停止消息；DeepSeek/OpenAI 为 <code>optional_host_permissions</code>，只有填写 API Key 并点击保存时才按需申请。扩展没有 Cookie、Scripting、Debugger、WebRequest 或后台窃取登录态权限；自动投递仅在你启动自动巡航后通过当前页面可见按钮执行。
+    </footer>
+  </main>
+  <script src="defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
