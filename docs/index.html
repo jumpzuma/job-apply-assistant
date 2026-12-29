@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="本地优先的五平台求职筛岗、投递护栏与进展同步浏览器扩展。无需 API Key，不读 Cookie，自动点击默认关闭。">
+  <meta name="theme-color" content="#0d3e32">
+  <title>求职投递助手 · 本地筛岗与进展同步</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="求职投递助手首页">
+      <span class="brand-mark">职</span>
+      <span>求职投递助手</span>
+    </a>
+    <nav>
+      <a href="#features">能力</a>
+      <a href="#privacy">隐私</a>
+      <a href="#install">安装</a>
+      <a href="https://github.com/jumpzuma/job-apply-assistant" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> 本地优先 · 手动启动 · 可随时停止</div>
+        <h1>让每条投递<br><em>都有依据。</em></h1>
+        <p class="lead">在 BOSS直聘、智联招聘、猎聘、前程无忧和脉脉页面里本地筛岗、降低误投风险，并把“已读、简历已投、约面、不合适”等明确进展留在自己的浏览器里。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://github.com/jumpzuma/job-apply-assistant/releases/latest">下载 v0.9.40</a>
+          <a class="button secondary" href="https://github.com/jumpzuma/job-apply-assistant">查看源码</a>
+        </div>
+        <div class="trust-row">
+          <span>无需 API Key</span>
+          <span>不读 Cookie</span>
+          <span>MIT 开源</span>
+        </div>
+      </div>
+
+      <div class="product-shot" aria-label="扩展界面示意">
+        <div class="shot-head">
+          <div>
+            <strong>求职助手</strong>
+            <small>只读当前可见页面</small>
+          </div>
+          <i>● 待命</i>
+        </div>
+        <div class="score-box">
+          <div class="score-top"><span>本地筛选参考分</span><b>78</b></div>
+          <div class="score-bar"><i></i></div>
+          <small>方向、城市、薪资和能力词综合计算</small>
+        </div>
+        <div class="shot-item">
+          <span class="check">✓</span>
+          <div><strong>方向与详情匹配</strong><small>覆盖标题、标签和当前 JD</small></div>
+        </div>
+        <div class="shot-item">
+          <span class="shield">!</span>
+          <div><strong>硬门槛先于总分</strong><small>排除词、企业不符或高风险岗位直接跳过</small></div>
+        </div>
+        <div class="shot-progress">
+          <div><span>投递进展</span><small>来自当前页面明确文字</small></div>
+          <p><b>已读</b> 4 <b>简历已投</b> 20 <b>约面</b> 1</p>
+        </div>
+        <div class="shot-foot">没有扫到新状态，不会推断成拒绝或无回应</div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="项目摘要">
+      <div><strong>5</strong><span>招聘平台适配</span></div>
+      <div><strong>86</strong><span>离线测试</span></div>
+      <div><strong>0</strong><span>默认 API 成本</span></div>
+      <div><strong>Local</strong><span>数据保存位置</span></div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head">
+        <span class="kicker">不只是自动点击</span>
+        <h2>先决定值不值得投，<br>再控制每一步怎么执行。</h2>
+      </div>
+      <div class="feature-grid">
+        <article>
+          <span class="icon">01</span>
+          <h3>本地筛选评分</h3>
+          <p>方向、能力、城市、薪资、经验、企业类型与规模、疑似低活跃信号共同参与判断。</p>
+        </article>
+        <article>
+          <span class="icon">02</span>
+          <h3>误投护栏</h3>
+          <p>明确排除词、疑似关闭或长期低活跃岗位、企业筛选不符，会在点击前直接跳过。</p>
+        </article>
+        <article>
+          <span class="icon">03</span>
+          <h3>可控自动运行</h3>
+          <p>手动启动、平台独立额度、随机间隔、单平台租约与全局熔断；登录或频控提示会停止。</p>
+        </article>
+        <article>
+          <span class="icon">04</span>
+          <h3>投递进展同步</h3>
+          <p>BOSS和智联当前可见消息/申请页中的明确状态，关联到已投岗位或按会话独立留痕。</p>
+        </article>
+        <article>
+          <span class="icon">05</span>
+          <h3>AI 完全可选</h3>
+          <p>不填写 API Key 也能使用核心能力。需要时再使用自己的 DeepSeek 或 OpenAI Key。</p>
+        </article>
+        <article>
+          <span class="icon">06</span>
+          <h3>本机台账</h3>
+          <p>运行协调与进展历史分开保存；不保存整页正文、Cookie、手机号或登录凭据。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="flow-section">
+      <div class="section-head">
+        <span class="kicker">一条可解释的链路</span>
+        <h2>从岗位卡片到进展证据，<br>每一步都留下原因。</h2>
+      </div>
+      <ol class="flow">
+        <li><span>1</span><div><strong>读取</strong><p>只解析当前页面已渲染的岗位和详情。</p></div></li>
+        <li><span>2</span><div><strong>判断</strong><p>硬门槛先执行，再计算本地参考分。</p></div></li>
+        <li><span>3</span><div><strong>行动</strong><p>用户启动后才有机会点击原生按钮。</p></div></li>
+        <li><span>4</span><div><strong>观察</strong><p>保存已点击、页面变化和未验证等不同状态。</p></div></li>
+        <li><span>5</span><div><strong>留痕</strong><p>只记录平台明确显示的后续进展。</p></div></li>
+      </ol>
+    </section>
+
+    <section id="privacy" class="privacy">
+      <div>
+        <span class="kicker">隐私不是一句口号</span>
+        <h2>你的简历和求职记录，<br>默认只留在你的浏览器。</h2>
+        <p>项目没有扩展作者运营的云端服务。设置、运行记录和进展台账都保存在本机 <code>chrome.storage.local</code>。</p>
+        <a href="https://github.com/jumpzuma/job-apply-assistant/blob/main/docs/PRIVACY.md">阅读完整隐私说明 →</a>
+      </div>
+      <ul class="privacy-list">
+        <li><b>不读 Cookie</b><span>不获取或导出平台登录态。</span></li>
+        <li><b>不绕过验证码</b><span>遇到登录、验证、频控或异常会停止。</span></li>
+        <li><b>不强制云端 AI</b><span>核心链路纯本地运行。</span></li>
+        <li><b>默认不自动点击</b><span>必须阅读风险提示并主动确认。</span></li>
+      </ul>
+    </section>
+
+    <section id="install" class="section install">
+      <div class="section-head">
+        <span class="kicker">两分钟开始</span>
+        <h2>下载、解压，然后加载扩展。</h2>
+      </div>
+      <div class="steps">
+        <div><span>1</span><h3>下载安装包</h3><p>从 GitHub Release 下载 v0.9.40 ZIP。</p></div>
+        <div><span>2</span><h3>解压到固定目录</h3><p>选择一个以后不会删除或移动的文件夹。</p></div>
+        <div><span>3</span><h3>开启开发人员模式</h3><p>打开 Edge 或 Chrome 的扩展管理页。</p></div>
+        <div><span>4</span><h3>加载解压缩目录</h3><p>选择直接包含 manifest.json 的文件夹。</p></div>
+      </div>
+      <div class="install-actions">
+        <a class="button primary" href="https://github.com/jumpzuma/job-apply-assistant/releases/latest">前往最新 Release</a>
+        <a class="button secondary" href="https://github.com/jumpzuma/job-apply-assistant/blob/main/docs/REFERENCE.md">查看详细说明</a>
+      </div>
+      <p class="warning">自动投递可能违反部分招聘平台规则并导致限流、降权或账号处罚。默认关闭，是否使用由你自行决定并承担后果。</p>
+    </section>
+  </main>
+
+  <footer>
+    <div><span class="brand-mark">职</span><strong>求职投递助手</strong></div>
+    <p>本地优先 · 可解释筛选 · 可停止自动化</p>
+    <div class="footer-links">
+      <a href="https://github.com/jumpzuma/job-apply-assistant">GitHub</a>
+      <a href="https://github.com/jumpzuma/job-apply-assistant/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/jumpzuma/job-apply-assistant/blob/main/docs/PRIVACY.md">隐私</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="求职投递助手：本地筛岗、投递护栏与进展同步">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2f28"/>
+      <stop offset="0.58" stop-color="#13533f"/>
+      <stop offset="1" stop-color="#1b7259"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#edf7f2" stop-opacity=".96"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#061d17" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" rx="28" fill="url(#bg)"/>
+  <circle cx="1090" cy="72" r="170" fill="#7bd7b4" opacity=".09"/>
+  <circle cx="72" cy="588" r="210" fill="#8bdabb" opacity=".08"/>
+  <g font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <rect x="62" y="54" width="214" height="38" rx="19" fill="#ffffff" opacity=".13"/>
+    <text x="84" y="79" fill="#dff8ed" font-size="17" font-weight="700">本地优先 · 手动启动</text>
+    <text x="62" y="176" fill="#ffffff" font-size="58" font-weight="800">求职投递助手</text>
+    <text x="64" y="224" fill="#c9ebdd" font-size="24">本地筛岗 · 投递护栏 · 进展同步</text>
+    <text x="64" y="290" fill="#effbf6" font-size="20">让每条投递都有依据，让每次进展都留在自己的浏览器里。</text>
+    <g transform="translate(64 348)">
+      <rect width="150" height="42" rx="12" fill="#e8fff4"/>
+      <text x="24" y="28" fill="#125440" font-size="16" font-weight="700">无需 API Key</text>
+      <rect x="166" width="146" height="42" rx="12" fill="#e8fff4"/>
+      <text x="188" y="28" fill="#125440" font-size="16" font-weight="700">不读 Cookie</text>
+      <rect x="328" width="188" height="42" rx="12" fill="#e8fff4"/>
+      <text x="350" y="28" fill="#125440" font-size="16" font-weight="700">数据只存本机</text>
+    </g>
+    <text x="64" y="468" fill="#a9d4c3" font-size="16">BOSS直聘 · 智联招聘 · 猎聘 · 前程无忧 · 脉脉</text>
+    <text x="64" y="546" fill="#ffffff" font-size="19" font-weight="700">v0.9.40</text>
+    <text x="156" y="546" fill="#b8ddcf" font-size="17">MIT License</text>
+  </g>
+  <g transform="translate(738 104)" filter="url(#shadow)">
+    <rect width="398" height="432" rx="28" fill="url(#card)"/>
+    <rect x="24" y="24" width="350" height="72" rx="18" fill="#114c3b"/>
+    <text x="46" y="55" fill="#ffffff" font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="800">求职助手</text>
+    <text x="46" y="78" fill="#c8e8dc" font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13">只读当前可见页面 · 可随时停止</text>
+    <rect x="24" y="116" width="350" height="62" rx="15" fill="#f1f8f5" stroke="#cfe1d9"/>
+    <text x="44" y="141" fill="#486057" font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12">本地筛选分</text>
+    <text x="44" y="164" fill="#145b45" font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="800">78</text>
+    <rect x="90" y="142" width="236" height="10" rx="5" fill="#dcebe4"/>
+    <rect x="90" y="142" width="184" height="10" rx="5" fill="#25a275"/>
+    <text x="326" y="165" fill="#708a80" font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12">≥55</text>
+    <g font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+      <rect x="24" y="194" width="350" height="60" rx="15" fill="#ffffff" stroke="#d9e8e1"/>
+      <circle cx="49" cy="224" r="11" fill="#dff5e8"/>
+      <path d="M44 224l4 4 7-8" fill="none" stroke="#12805c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="72" y="220" fill="#173f32" font-size="14" font-weight="700">方向、城市与薪资匹配</text>
+      <text x="72" y="239" fill="#708a80" font-size="11">本地规则先筛一轮，不消耗 Token</text>
+      <rect x="24" y="268" width="350" height="60" rx="15" fill="#ffffff" stroke="#d9e8e1"/>
+      <circle cx="49" cy="298" r="11" fill="#fff0d4"/>
+      <path d="M49 291v8m0 5h.01" fill="none" stroke="#9a6500" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="72" y="294" fill="#173f32" font-size="14" font-weight="700">风险与企业门槛</text>
+      <text x="72" y="313" fill="#708a80" font-size="11">明确排除或不符时，点击前直接跳过</text>
+      <rect x="24" y="342" width="350" height="62" rx="15" fill="#e5f4ed" stroke="#b9ddcf"/>
+      <text x="46" y="367" fill="#145b45" font-size="13" font-weight="800">投递进展</text>
+      <text x="46" y="389" fill="#315f50" font-size="12">已读 4 · 简历已投 20 · 不合适 5</text>
+    </g>
+  </g>
+</svg>

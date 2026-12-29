@@ -1,0 +1,44 @@
+name: Feature Request
+description: 提出与真实求职流程有关的新能力或改进
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么真实问题
+      description: 先描述当前流程中的困难，而不只是某个按钮或技术实现。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望它怎样工作
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 主要涉及
+      options:
+        - 岗位筛选与评分
+        - 自动投递与停止条件
+        - 投递进展台账
+        - 隐私与本地数据
+        - 安装与易用性
+        - 文档与演示
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: 风险与边界
+      description: 这个建议是否需要新权限、新请求、额外自动点击或保存更多个人数据？
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: 设计边界
+      options:
+        - label: 我理解本项目优先保护账号、隐私和可停止性，不提供验证码绕过、隐藏登录态或反检测能力。
+          required: true

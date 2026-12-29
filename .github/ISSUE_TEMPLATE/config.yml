@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用说明与常见问题
+    url: https://github.com/jumpzuma/job-apply-assistant/blob/main/docs/REFERENCE.md
+    about: 安装、平台差异、评分、额度和已知限制
+  - name: 私密报告安全问题
+    url: https://github.com/jumpzuma/job-apply-assistant/security/advisories/new
+    about: 请勿在公开 Issue 中披露密钥、Cookie 或可利用细节
