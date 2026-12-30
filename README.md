@@ -4,7 +4,7 @@
 
 **在 BOSS直聘、智联招聘、猎聘、前程无忧和脉脉页面里本地筛岗、降低误投风险，并把“已读、简历已投、约面、不合适”等明确进展留在自己的浏览器里。**
 
-[![Version](https://img.shields.io/badge/version-v0.9.40-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
+[![Version](https://img.shields.io/badge/version-v0.9.41-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
 [![License](https://img.shields.io/badge/license-MIT-16745a?style=flat-square)](LICENSE)
 [![Manifest](https://img.shields.io/badge/manifest-v3-16745a?style=flat-square)](manifest.json)
 [![Privacy](https://img.shields.io/badge/data-local--first-16745a?style=flat-square)](docs/PRIVACY.md)
@@ -73,7 +73,7 @@
 
 ### 从 Release 安装
 
-1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.40.zip`。
+1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.41.zip`。
 2. 解压到长期保留的文件夹，例如 `D:\Extensions\job-apply-assistant`。
 3. 在 Edge 打开 `edge://extensions/`，或在 Chrome 打开 `chrome://extensions/`。
 4. 开启“开发人员模式”。
@@ -112,7 +112,7 @@ node --test tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.tes
 node --test tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.test.cjs
 ```
 
-当前共 **86** 项离线测试。
+当前共 **87** 项离线测试。
 
 - [完整使用说明与平台差异](docs/REFERENCE.md)
 - [架构与数据流](docs/ARCHITECTURE.md)

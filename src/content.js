@@ -699,9 +699,18 @@
     var noticeWindowMs = Math.max(900, Number(flow.postClickNoticeMs) || 1300)
     var dismissedNotice = false
     var confirmText = ''
+    var platformLimitText = ''
     var deadline = Date.now() + noticeWindowMs
     while (Date.now() < deadline) {
-      if (Auto.pageHasPlatformLimitMessage(document)) break
+      var limitNotice = Auto.findPlatformLimitNotice(document)
+      if (limitNotice) {
+        platformLimitText = limitNotice.text || '页面提示已达到平台当日上限'
+        if (Auto.dismissPlatformLimitNotice(document)) {
+          dismissedNotice = true
+          await Auto.sleep(220)
+        }
+        break
+      }
       if (Auto.pageHasRiskMessage(document)) break
       if (Auto.dismissSuccessNotice(document) || Auto.dismissTransientOverlay(document)) {
         dismissedNotice = true
@@ -720,7 +729,7 @@
       }
       await Auto.sleep(180)
     }
-    return { dismissedNotice: dismissedNotice, confirmText: confirmText }
+    return { dismissedNotice: dismissedNotice, confirmText: confirmText, platformLimitText: platformLimitText }
   }
 
   async function runAutopilotInline(trigger) {
@@ -866,7 +875,8 @@
       }, 20000)
       while (!state.autoStop && pagesDone < cfg.maxPages) {
         if (Auto.pageHasPlatformLimitMessage(document)) {
-          stopReason = currentPlatform.name + ' 已达到平台自身投递上限，本平台今日停止；其他平台不受影响'
+          Auto.dismissPlatformLimitNotice(document)
+          stopReason = currentPlatform.name + ' 平台页面提示今日投递/沟通已达上限，本平台立即熔断；其他平台不受影响'
           await tripPlatformBreaker(stopReason)
           break
         }
@@ -927,7 +937,8 @@
             break
           }
           if (Auto.pageHasPlatformLimitMessage(document)) {
-            stopReason = currentPlatform.name + ' 已达到平台自身投递上限，本平台今日停止；其他平台不受影响'
+            Auto.dismissPlatformLimitNotice(document)
+            stopReason = currentPlatform.name + ' 平台页面提示今日投递/沟通已达上限，本平台立即熔断；其他平台不受影响'
             await tripPlatformBreaker(stopReason)
             state.autoStop = true
             break
@@ -1143,8 +1154,9 @@
           var dialogResult = await handlePostClickDialogs(page.platform)
           var dismissedNotice = dialogResult.dismissedNotice
           var confirmText = dialogResult.confirmText
+          var platformLimitText = dialogResult.platformLimitText || ''
 
-          var limitAfterClick = Auto.pageHasPlatformLimitMessage(document)
+          var limitAfterClick = !!platformLimitText || Auto.pageHasPlatformLimitMessage(document)
           var riskAfterClick = !limitAfterClick && Auto.pageHasRiskMessage(document)
           var greetingSendNote = ''
           var greetingSent = false
@@ -1191,7 +1203,9 @@
             '；本次 ' + clicked + ' 个，' + currentPlatform.name + ' 今日共 ' +
             (Number(state.usedByPlatform[platformKey]) || 0) + '/' + platformLimit + '。')
           if (limitAfterClick) {
-            stopReason = currentPlatform.name + ' 已达到平台自身投递上限，本平台今日停止；其他平台不受影响'
+            stopReason = currentPlatform.name + ' 已达到平台自身投递上限' +
+              (platformLimitText ? '（页面提示：' + platformLimitText.slice(0, 80) + '）' : '') +
+              '，本平台立即熔断；其他平台不受影响'
             await tripPlatformBreaker(stopReason)
             state.autoStop = true
             break

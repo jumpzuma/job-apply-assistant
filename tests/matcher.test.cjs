@@ -844,6 +844,38 @@ test('平台自身沟通或投递上限提示与普通岗位文本分开识别',
   assert.equal(Auto.pageHasPlatformLimitMessage({ body: { innerText: '岗位年龄上限35岁，学历本科' } }), false)
 })
 
+test('BOSS 120 次提醒被识别为平台当日上限，并可点击唯一的“好”后立即熔断', () => {
+  let clicked = 0
+  const dialog = fakeNode('div', '今日已经投递120次了', null, { className: 'boss-popup__wrapper' })
+  const ack = fakeNode('button', '好', dialog)
+  ack.click = () => { clicked++ }
+  dialog.querySelectorAll = (selector) => /button|a|span/.test(selector) ? [ack] : []
+  const doc = {
+    body: { innerText: '今日已经投递120次了 好', textContent: '今日已经投递120次了 好' },
+    querySelectorAll(selector) { return /dialog|popup|confirm/.test(selector) ? [dialog] : [] }
+  }
+  const notice = Auto.findPlatformLimitNotice(doc)
+  assert.ok(notice)
+  assert.equal(notice.numeric, true)
+  assert.equal(Auto.pageHasPlatformLimitMessage(doc), true)
+  assert.equal(Auto.dismissPlatformLimitNotice(doc), true)
+  assert.equal(clicked, 1)
+
+  const countBeforeAction = '今日已向120位Boss发起沟通'
+  const dialog2 = fakeNode('div', countBeforeAction, null, { className: 'boss-popup__wrapper' })
+  const ack2 = fakeNode('button', '好', dialog2)
+  dialog2.querySelectorAll = (selector) => /button|a|span/.test(selector) ? [ack2] : []
+  assert.equal(Auto.pageHasPlatformLimitMessage({
+    body: { innerText: countBeforeAction + ' 好' },
+    querySelectorAll(selector) { return /dialog|popup|confirm/.test(selector) ? [dialog2] : [] }
+  }), true)
+
+  assert.equal(Auto.pageHasPlatformLimitMessage({
+    body: { innerText: '今日已有120人投递该职位' },
+    querySelectorAll() { return [] }
+  }), false)
+})
+
 test('猎聘分开滚动时能找到内层职位列表并滚到底触发加载', () => {
   const view = {
     scrollToCalls: [],

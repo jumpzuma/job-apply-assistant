@@ -104,6 +104,8 @@
 
   var RISK_RE = /您的?环境(?:存在)?异常|环境存在异常|操作(?:过于|太)?频繁|访问(?:过于|太)?频繁|安全验证|请输入验证码|请完成验证|请先登录|登录已过期|今日.{0,8}(?:上限|已满)|已达.{0,8}(?:上限|已满)|账号.{0,6}(?:异常|限制)|系统繁忙/
   var LIMIT_RE = /(?:今日|今天|当日|本日).{0,20}(?:沟通|投递|申请|打招呼|联系|发送).{0,16}(?:上限|已满|用完|达到|已达)|(?:沟通|投递|申请|打招呼|联系|发送).{0,16}(?:次数|人数|数量)?.{0,8}(?:上限|已满|用完)|(?:达到|已达|触及|超过).{0,8}(?:沟通|投递|申请|打招呼|联系).{0,8}上限|(?:沟通|投递|申请|打招呼).{0,10}(?:暂时)?无法继续/
+  var LIMIT_COUNT_RE = /(?:今日|今天|当日|本日).{0,24}(?:已|已经)?(?:向.{0,18})?(?:沟通|投递|申请|打招呼|联系|发送).{0,16}(?:1\d{2}|[2-9]\d{2})\s*(?:次|个|位|人)了?|(?:今日|今天|当日|本日).{0,28}(?:1\d{2}|[2-9]\d{2})\s*(?:次|个|位|人).{0,24}(?:沟通|投递|申请|打招呼|联系|发送)/i
+  var LIMIT_ACK_RE = /^(好|好的|好吧|我知道了|知道了|确定|确认|关闭|完成|知道了，谢谢|我知道啦)$/
 
   function compact(value) {
     return String(value == null ? '' : value)
@@ -503,6 +505,45 @@
     return false
   }
 
+  function findPlatformLimitNotice(doc) {
+    if (!doc) return null
+    var bodyText = compact(doc.body ? (doc.body.innerText || doc.body.textContent || '') : '')
+    var scopes = []
+    try {
+      scopes = Array.from(doc.querySelectorAll('[role="dialog"], dialog, [class*="dialog"], [class*="modal"], [class*="popup"], [class*="confirm"], [class*="notice"], [class*="reminder"], [class*="message-box"]'))
+    } catch (e) {}
+    var seen = []
+    for (var i = 0; i < scopes.length; i++) {
+      var scope = scopes[i]
+      if (!scope || seen.indexOf(scope) !== -1 || !isVisible(scope)) continue
+      seen.push(scope)
+      var text = compact(scope.innerText || scope.textContent || '')
+      if (!text || text.length > 600) continue
+      if (!LIMIT_RE.test(text) && !LIMIT_COUNT_RE.test(text)) continue
+      var ack = findByText(scope, LIMIT_ACK_RE, true)
+      if (ack || LIMIT_RE.test(text)) return { scope: scope, text: text, ack: ack || null, numeric: LIMIT_COUNT_RE.test(text) }
+    }
+    if (LIMIT_RE.test(bodyText)) return { scope: doc.body || doc, text: bodyText.slice(0, 240), ack: null, numeric: false }
+    return null
+  }
+
+  function dismissPlatformLimitNotice(doc) {
+    var notice = findPlatformLimitNotice(doc)
+    if (!notice || !notice.scope) return false
+    if (notice.ack && !isDisabled(notice.ack.element) && isVisible(notice.ack.element)) {
+      notice.ack.element.click()
+      return true
+    }
+    if (notice.scope !== doc.body && notice.scope !== doc) {
+      var icon = findDismissControl(notice.scope)
+      if (icon && !isDisabled(icon) && isVisible(icon)) {
+        icon.click()
+        return true
+      }
+    }
+    return false
+  }
+
   function tokenIsCurrent(el) {
     var cur = el
     for (var depth = 0; depth < 3 && cur; depth++) {
@@ -619,10 +660,7 @@
   }
 
   function pageHasPlatformLimitMessage(doc) {
-    if (!doc) return false
-    var raw = doc.body ? (doc.body.innerText || doc.body.textContent || '') : ''
-    var text = compact(raw).slice(0, 120000)
-    return LIMIT_RE.test(text)
+    return !!findPlatformLimitNotice(doc)
   }
 
   function localDateKey(timestamp) {
@@ -1181,6 +1219,8 @@
     findConfirmButton: findConfirmButton,
     dismissSuccessNotice: dismissSuccessNotice,
     dismissTransientOverlay: dismissTransientOverlay,
+    findPlatformLimitNotice: findPlatformLimitNotice,
+    dismissPlatformLimitNotice: dismissPlatformLimitNotice,
     findNextButton: findNextButton,
     findNumericNextPage: findNumericNextPage,
     pageSignature: pageSignature,
