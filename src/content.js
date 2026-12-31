@@ -211,7 +211,12 @@
         staleDays: state.settings.autopilot.zombieDays,
         companyPreferences: state.settings.companyFilters
       }),
-      resumeFit: R.evaluate(raw, profileForTrack(track), { resumeYears: track.resumeYears }),
+      resumeFit: R.evaluate(raw, profileForTrack(track), {
+        resumeYears: track.resumeYears,
+        resumeMajors: track.resumeMajors,
+        resumeDegree: track.resumeDegree,
+        resumeEducationType: track.resumeEducationType
+      }),
       localGreeting: M.greetingFor(raw, track)
     }
   }
@@ -1441,7 +1446,12 @@
         companyPreferences: state.settings.companyFilters
       })
       mergedTask.local = detailLocal
-      mergedTask.resumeFit = R.evaluate(mergedTask, profileForTrack(scoringTrack), { resumeYears: scoringTrack.resumeYears })
+      mergedTask.resumeFit = R.evaluate(mergedTask, profileForTrack(scoringTrack), {
+        resumeYears: scoringTrack.resumeYears,
+        resumeMajors: scoringTrack.resumeMajors,
+        resumeDegree: scoringTrack.resumeDegree,
+        resumeEducationType: scoringTrack.resumeEducationType
+      })
       finalTitle = mergedTask.title
       finalCompany = mergedTask.company || finalCompany
       finalScore = detailLocal.score

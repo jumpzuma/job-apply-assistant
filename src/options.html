@@ -70,6 +70,28 @@
           <span>与该方向相关的全职经验年限（可填 0 或 0.5；留空表示不判断）</span>
           <input id="resumeYears" type="number" min="0" max="40" step="0.5" placeholder="例如 0.5">
         </label>
+        <label>
+          <span>最高学历（用于核对明确学历门槛）</span>
+          <select id="resumeDegree">
+            <option value="">未填写</option>
+            <option value="大专">大专</option>
+            <option value="本科">本科</option>
+            <option value="硕士">硕士</option>
+            <option value="博士">博士</option>
+          </select>
+        </label>
+        <label>
+          <span>学历形式（用于核对“统招/全日制”限定）</span>
+          <select id="resumeEducationType">
+            <option value="">未填写</option>
+            <option value="统招全日制">统招全日制</option>
+            <option value="非全日制">非全日制</option>
+          </select>
+        </label>
+        <label class="span-2">
+          <span>真实专业名称或类别（逗号分隔；只有岗位明确限专业时才形成硬门槛）</span>
+          <input id="resumeMajors" type="text" placeholder="例如：历史学,文物与博物馆学">
+        </label>
         <label class="span-2">
           <span>潜在线索词（只决定是否打开详情补全，不直接加方向分）</span>
           <textarea id="potentialKeywords" rows="3"></textarea>
