@@ -4,7 +4,7 @@
 
 **在 BOSS直聘、智联招聘、猎聘、前程无忧和脉脉页面里本地筛岗、降低误投风险，并把“已读、简历已投、约面、不合适”等明确进展留在自己的浏览器里。**
 
-[![Version](https://img.shields.io/badge/version-v0.9.42-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
+[![Version](https://img.shields.io/badge/version-v0.9.43-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
 [![License](https://img.shields.io/badge/license-MIT-16745a?style=flat-square)](LICENSE)
 [![Manifest](https://img.shields.io/badge/manifest-v3-16745a?style=flat-square)](manifest.json)
 [![Privacy](https://img.shields.io/badge/data-local--first-16745a?style=flat-square)](docs/PRIVACY.md)
@@ -47,6 +47,7 @@
 | 本地数据台账 | 运行协调与进展台账分开保存；不保存整页正文、Cookie 或账号凭据 |
 | AI 完全可选 | 不填 API Key 也能使用核心能力；需要时再使用自己的 DeepSeek 或 OpenAI Key |
 | 子方向与简历定位 | 探索池用于发现候选，三个主投子方向分别保存词表、简历版本名称和定位摘要 |
+| 简历适配度 | 用当前子方向的真实摘要对照 JD 工具、语言、学历与年限，单独判断资格缺口 |
 
 ## 子方向与简历定位
 
@@ -61,6 +62,16 @@
 每个方向可以填写独立的“简历定位摘要”。AI 评估会优先使用当前方向的摘要；留空时再回退到通用个人摘要。投递记录和进展台账会保存方向及简历版本名称，方便后续比较不同定位的真实反馈。
 
 旧设置升级时只会补入三个新方向，不覆盖原词表、摘要、简历定位或平台映射。建议先为每个平台选择本期真正要投的主方向，再把原“AI / 数据 / 用户”保留为探索池。
+
+### 简历适配度怎么计算
+
+- 只读取当前子方向的简历定位摘要；为空时再使用通用摘要；两者都为空时显示“待填简历证据”，不推断能力。
+- 从 JD 识别数据分析、SQL、Python、Excel、Power BI、用户研究、访谈、问卷、亚马逊运营、广告、库存、英语、智能体、RAG、评测等明确要求。
+- 对照摘要中是否出现相应真实证据，分别显示“已具备证据”和“摘要未见”。
+- 英语证书、学历不足或岗位要求明显高于填写的相关全职年限时，形成“硬性缺口”。
+- 1–3 年等可迁移要求只提示风险，不直接当成硬拒绝。
+
+自动巡航默认启用简历适配度闸门，默认最低适配分为 `55`。摘要为空时不会拦截；摘要已填写时，硬性缺口直接跳过，其余低于阈值跳过。以上判断只基于你填写的摘要，不是对真实能力的认证。
 
 ## 进展同步能读到什么
 
@@ -88,7 +99,7 @@
 
 ### 从 Release 安装
 
-1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.42.zip`。
+1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.43.zip`。
 2. 解压到长期保留的文件夹，例如 `D:\Extensions\job-apply-assistant`。
 3. 在 Edge 打开 `edge://extensions/`，或在 Chrome 打开 `chrome://extensions/`。
 4. 开启“开发人员模式”。
@@ -100,7 +111,7 @@
 ```powershell
 git clone https://github.com/jumpzuma/job-apply-assistant.git
 cd job-apply-assistant
-node --test tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.test.cjs
+node --test tests/resume_fit.test.cjs tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.test.cjs
 ```
 
 扩展本身不需要 Node。Node 只用于离线测试。
@@ -124,10 +135,10 @@ node --test tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.tes
 ## 测试与文档
 
 ```powershell
-node --test tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.test.cjs
+node --test tests/resume_fit.test.cjs tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.test.cjs
 ```
 
-当前共 **89** 项离线测试。
+当前共 **94** 项离线测试。
 
 - [完整使用说明与平台差异](docs/REFERENCE.md)
 - [架构与数据流](docs/ARCHITECTURE.md)
@@ -146,6 +157,7 @@ src/
   matcher.js       本地评分、过滤与招呼语
   autopilot.js     按钮识别、滚动、弹窗、分页与风控停止
   progress.js      BOSS/智联进展识别与会话身份
+  resume_fit.js    简历证据与 JD 要求的独立适配判断
   content.js       页内面板、手动扫描和自动巡航
   background.js    多标签页协调、额度、租约、熔断和进展台账
   popup.*          五平台指挥台

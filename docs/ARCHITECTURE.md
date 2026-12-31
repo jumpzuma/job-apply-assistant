@@ -32,6 +32,7 @@ background.js ► 跨标签页协调、额度、租约、熔断、点击结果
 | `src/matcher.js` | 方向、能力、城市、薪资、经验、企业、活跃度与排除词评分 |
 | `src/autopilot.js` | 投递控件定位、风险停止、分页、滚动、等待和弹窗 |
 | `src/progress.js` | BOSS/智联可见状态识别、会话身份和岗位关联 |
+| `src/resume_fit.js` | 从当前方向简历摘要对照 JD 要求，计算证据、缺口与硬性不符 |
 | `src/content.js` | Shadow DOM 面板、手动扫描、自动运行与进展扫描入口 |
 | `src/background.js` | 多标签页串行协调、额度、租约、熔断、模型中继与台账 |
 | `src/popup.*` | 五平台指挥台与跨标签页操作 |

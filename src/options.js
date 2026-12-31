@@ -8,6 +8,7 @@ let settings = D.normalizeSettings(null)
 const TRACK_FIELDS = [
   'resumeLabel',
   'resumeSummary',
+  'resumeYears',
   'potentialKeywords',
   'mustKeywords',
   'positiveSkills',
@@ -90,6 +91,8 @@ function fillAutoForm() {
   $('autoZombieDays').value = cfg.zombieDays
   $('autoDelayMin').value = cfg.delayMinMs
   $('autoDelayMax').value = cfg.delayMaxMs
+  $('autoResumeGate').checked = cfg.resumeFitEnabled !== false
+  $('autoResumeMinScore').value = cfg.resumeMinScore
   $('autoAiGate').checked = cfg.aiGateEnabled !== false
   $('autoAiMinScore').value = cfg.aiMinScore
   $('autoAiMaxPerPage').value = cfg.aiMaxPerPage
@@ -223,6 +226,8 @@ $('saveAutoBtn').addEventListener('click', async () => {
     settings.autopilot.zombieDays = $('autoZombieDays').value
     settings.autopilot.delayMinMs = $('autoDelayMin').value
     settings.autopilot.delayMaxMs = $('autoDelayMax').value
+    settings.autopilot.resumeFitEnabled = $('autoResumeGate').checked
+    settings.autopilot.resumeMinScore = $('autoResumeMinScore').value
     settings.autopilot.aiGateEnabled = $('autoAiGate').checked
     settings.autopilot.aiMinScore = $('autoAiMinScore').value
     settings.autopilot.aiMaxPerPage = $('autoAiMaxPerPage').value

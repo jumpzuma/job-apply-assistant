@@ -66,6 +66,10 @@
           <span>当前子方向的简历定位摘要（优先用于 AI 评估与招呼语；留空则使用上面的通用摘要）</span>
           <textarea id="resumeSummary" rows="4" placeholder="只写这个子方向要放大的证据，例如：数据分析版突出 SQL、Excel、数据清洗、报表和业务结论；不要虚构经历。"></textarea>
         </label>
+        <label>
+          <span>与该方向相关的全职经验年限（可填 0 或 0.5；留空表示不判断）</span>
+          <input id="resumeYears" type="number" min="0" max="40" step="0.5" placeholder="例如 0.5">
+        </label>
         <label class="span-2">
           <span>潜在线索词（只决定是否打开详情补全，不直接加方向分）</span>
           <textarea id="potentialKeywords" rows="3"></textarea>
@@ -203,7 +207,13 @@
           <span>点击间隔上限（毫秒）</span>
           <input id="autoDelayMax" type="number" min="1500" max="60000" step="500">
         </label>
+        <label class="check span-3"><input id="autoResumeGate" type="checkbox"> 自动巡航启用简历适配度闸门（当前方向摘要为空时不拦截）</label>
+        <label>
+          <span>自动投递最低简历适配分</span>
+          <input id="autoResumeMinScore" type="number" min="0" max="100" step="1">
+        </label>
         <div class="hint span-3">默认各平台 150/日，平台之间不共享额度。岗位名/公司或 JD 命中明确排除词、页面出现“已下线/停止招聘/已招满/职位关闭”，以及中度、高度僵尸风险的岗位会直接跳过，不参与投递。BOSS 只使用“立即沟通/继续沟通”，不会点击“投递简历”。</div>
+        <div class="hint span-3">简历适配度只根据当前方向填写的简历定位摘要判断，不会凭空假设你会某项技能。摘要为空时显示“待填简历证据”，自动投递不会因此扣分或拦截；摘要已填写时，明确学历、英语证书或较高年限不符会硬跳过，其余缺口按适配分判断。</div>
         <div class="hint span-3">这里的数值是扩展本地额度；各招聘平台自身还可能限制每日沟通/投递次数。一旦页面提示“今日沟通人数已达上限”“投递次数已用完”等，扩展会立即停止并熔断该平台，即使本地额度尚未用完也不会继续。</div>
         <div class="hint span-3">“平台默认”只点击平台原生沟通/投递按钮，不额外发消息；“自定义”会在点击后尝试把当前方向填写的招呼语发送到聊天输入框。BOSS 等平台若点击时已自动发出账号默认招呼语，自定义内容可能作为第二条追加消息。找不到输入框时会保留平台投递结果并继续。</div>
       </div>

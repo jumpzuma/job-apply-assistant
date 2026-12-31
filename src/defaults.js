@@ -18,6 +18,7 @@
       salaryMax: 15,
       resumeLabel: '综合探索版（不作为主投简历）',
       resumeSummary: '',
+      resumeYears: '',
       greetingTemplate: '您好，看到贵司的{title}，我对数据分析和用户研究方向很感兴趣，愿意结合自己的项目经历进一步沟通，谢谢！'
     },
     data_analysis: {
@@ -32,6 +33,7 @@
       salaryMax: 15,
       resumeLabel: '数据分析 / 业务分析版',
       resumeSummary: '',
+      resumeYears: '',
       greetingTemplate: '您好，看到贵司的{title}，我对数据分析和业务分析方向很感兴趣，愿意结合自己的数据分析与用户研究项目进一步沟通，谢谢！'
     },
     user_research: {
@@ -46,6 +48,7 @@
       salaryMax: 14,
       resumeLabel: '用户研究 / 内容研究版',
       resumeSummary: '',
+      resumeYears: '',
       greetingTemplate: '您好，看到贵司的{title}，我对用户研究和内容研究方向很感兴趣，愿意结合自己的访谈、文本分析与研究报告经历进一步沟通，谢谢！'
     },
     ai_ops: {
@@ -60,6 +63,7 @@
       salaryMax: 18,
       resumeLabel: 'AI 应用 / 产品运营版',
       resumeSummary: '',
+      resumeYears: '',
       greetingTemplate: '您好，看到贵司的{title}，我对AI应用与产品运营方向很感兴趣，愿意结合自己的AI工作流、内容生成与用户研究经历进一步沟通，谢谢！'
     },
     culture: {
@@ -74,6 +78,7 @@
       salaryMax: 14,
       resumeLabel: '文化策划 / 公共文化版',
       resumeSummary: '',
+      resumeYears: '',
       greetingTemplate: '您好，看到贵司的{title}，我对文化策划与公共文化方向很感兴趣，愿意结合自己的研究和项目经历进一步沟通，谢谢！'
     },
     content: {
@@ -88,6 +93,7 @@
       salaryMax: 14,
       resumeLabel: '内容运营 / 内容研究版',
       resumeSummary: '',
+      resumeYears: '',
       greetingTemplate: '您好，看到贵司的{title}，我对内容策划与故事编辑方向很感兴趣，愿意结合自己的文本分析和内容研究经历进一步沟通，谢谢！'
     },
     game: {
@@ -102,6 +108,7 @@
       salaryMax: 15,
       resumeLabel: '游戏叙事 / 历史考据版',
       resumeSummary: '',
+      resumeYears: '',
       greetingTemplate: '您好，看到贵司的{title}，我对世界观、叙事策划与历史考据方向很感兴趣，愿意结合自己的设定研究和项目经历进一步沟通，谢谢！'
     }
   }
@@ -150,6 +157,7 @@
     salaryMax: 0,
     resumeLabel: '',
     resumeSummary: '',
+    resumeYears: '',
     greetingTemplate: '您好，看到贵司的{title}，我的经历与该岗位较为相关，期待进一步沟通，谢谢！'
   }
 
@@ -202,6 +210,8 @@
       maxPages: 10,
       zombieDays: 14,
       greetingMode: 'platform',
+      resumeFitEnabled: true,
+      resumeMinScore: 55,
       aiGateEnabled: false,
       aiMinScore: 70,
       aiMaxPerPage: 15
@@ -336,6 +346,8 @@
     out.autopilot.maxPages = Math.max(1, Math.min(50, Math.round(Number(out.autopilot.maxPages)) || 10))
     out.autopilot.zombieDays = Math.max(3, Math.min(90, Math.round(Number(out.autopilot.zombieDays)) || 14))
     out.autopilot.greetingMode = out.autopilot.greetingMode === 'custom' ? 'custom' : 'platform'
+    out.autopilot.resumeFitEnabled = !(out.autopilot.resumeFitEnabled === false || out.autopilot.resumeFitEnabled === 'false' || out.autopilot.resumeFitEnabled === 0)
+    out.autopilot.resumeMinScore = Math.max(0, Math.min(100, Math.round(Number(out.autopilot.resumeMinScore) || 55)))
     out.autopilot.aiGateEnabled = out.autopilot.aiGateEnabled !== false && out.autopilot.aiGateEnabled !== 'false' && out.autopilot.aiGateEnabled !== 0
     out.autopilot.aiMinScore = Math.max(0, Math.min(100, Math.round(Number(out.autopilot.aiMinScore)) || 70))
     out.autopilot.aiMaxPerPage = Math.max(1, Math.min(30, Math.round(Number(out.autopilot.aiMaxPerPage)) || 15))

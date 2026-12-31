@@ -9,7 +9,8 @@
   var A = window.JobMateAdapters
   var Auto = window.JobMateAutopilot
   var Progress = window.JobMateProgress
-  if (!D || !M || !A || !Auto || !Progress) return
+  var R = window.JobMateResumeFit
+  if (!D || !M || !A || !Auto || !Progress || !R) return
 
   var PROCESSED_KEY = 'jobMate.processed.v1'
   var queueFinishResolvers = []
@@ -88,6 +89,16 @@
     '.jm-tag.warntag{background:#fbe8e3;color:#99412f}',
     '.jm-reasons{margin:8px 0 0;padding-left:17px;font-size:12px;line-height:1.55;color:#285845}',
     '.jm-warnings{margin:6px 0 0;padding-left:17px;font-size:12px;line-height:1.5;color:#98620c}',
+    '.jm-fit{margin-top:8px;padding:8px 9px;border-radius:9px;background:#eef5f2;border:1px solid #d3e3dc}',
+    '.jm-fit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}',
+    '.jm-fit-head span{font-weight:800;color:#17634d}',
+    '.jm-fit p{margin:4px 0 0;font-size:11px;line-height:1.45;color:#516b61}',
+    '.jm-fit.strong,.jm-fit.good{border-color:#b9dccd;background:#e7f5ee}',
+    '.jm-fit.exploratory,.jm-fit.gap{border-color:#ead2a6;background:#fff7e7}',
+    '.jm-fit.blocked{border-color:#e2b5a9;background:#fff0eb}',
+    '.jm-fit.blocked .jm-fit-head span{color:#a13d2b}',
+    '.jm-fit .jm-fit-blocker{color:#9b3b2a;font-weight:650}',
+    '.jm-fit .jm-fit-risk{color:#8a620d}',
     '.jm-actions{display:flex;align-items:center;gap:8px;margin-top:9px}',
     '.jm-actions .jm-btn{padding:6px 10px;font-size:12px}',
     '.jm-greeting{margin-top:8px;font-size:12px;color:#345249;line-height:1.55}',
@@ -200,6 +211,7 @@
         staleDays: state.settings.autopilot.zombieDays,
         companyPreferences: state.settings.companyFilters
       }),
+      resumeFit: R.evaluate(raw, profileForTrack(track), { resumeYears: track.resumeYears }),
       localGreeting: M.greetingFor(raw, track)
     }
   }
@@ -235,6 +247,19 @@
     if (job.platformName) meta.appendChild(node('span', '', job.platformName))
     if (job.processed) meta.appendChild(node('span', '', '已记录处理'))
     if (meta.childNodes.length) card.appendChild(meta)
+
+    if (job.resumeFit) {
+      var fit = job.resumeFit
+      var fitBox = node('div', 'jm-fit ' + fit.level)
+      var fitHead = node('div', 'jm-fit-head')
+      fitHead.appendChild(node('strong', '', '简历适配度'))
+      fitHead.appendChild(node('span', '', fit.score === null ? fit.label : fit.label + ' · ' + fit.score))
+      fitBox.appendChild(fitHead)
+      fitBox.appendChild(node('p', '', fit.summary))
+      ;(fit.blockers || []).slice(0, 2).forEach(function (reason) { fitBox.appendChild(node('p', 'jm-fit-blocker', '硬性缺口：' + reason)) })
+      ;(fit.risks || []).slice(0, 2).forEach(function (reason) { fitBox.appendChild(node('p', 'jm-fit-risk', '需核对：' + reason)) })
+      card.appendChild(fitBox)
+    }
 
     var companyInfo = job.local && job.local.company
     var hasCompanyChips = companyInfo && (companyInfo.knownOwnership || companyInfo.knownSize || companyInfo.allowed === false)
@@ -835,6 +860,7 @@
     var skippedCompany = 0
     var skippedZombie = 0
     var skippedDone = 0
+    var skippedResume = 0
     var skippedAi = 0
     var noButton = 0
     var alreadyContacted = 0
@@ -1013,6 +1039,11 @@
           // 详情重评后：硬排除词、僵尸风险和已关闭岗位先跳过，其余按本地总分决定。
           if (!Auto.passesScoreOnlyGate(job, cfg)) {
             skippedLow++
+            continue
+          }
+          var resumeGate = R.gateReason(job.resumeFit, cfg)
+          if (resumeGate) {
+            skippedResume++
             continue
           }
           if (aiGateActive) {
@@ -1331,7 +1362,7 @@
       state.status = '自动巡航结束（方向：' + runTrack.label + '）：' + stopReason + '。本次点击 ' + clicked +
         ' 个；排除词命中跳过 ' + skippedExcluded + '；企业筛选跳过 ' + skippedCompany +
         '；僵尸/关闭岗位跳过 ' + skippedZombie +
-        '；低于设定分跳过 ' + skippedLow + '；AI闸门跳过 ' + skippedAi +
+        '；低于设定分跳过 ' + skippedLow + '；简历适配度跳过 ' + skippedResume + '；AI闸门跳过 ' + skippedAi +
         '；已记录跳过 ' + skippedDone + '；无可直投按钮 ' + noButton + '；' + currentPlatform.name + ' 今日已记录 ' +
         (Number(state.usedByPlatform[platformKey]) || 0) + '/' + platformLimit +
         (alreadyContacted ? '；已沟通/继续沟通跳过 ' + alreadyContacted : '') +
@@ -1410,6 +1441,7 @@
         companyPreferences: state.settings.companyFilters
       })
       mergedTask.local = detailLocal
+      mergedTask.resumeFit = R.evaluate(mergedTask, profileForTrack(scoringTrack), { resumeYears: scoringTrack.resumeYears })
       finalTitle = mergedTask.title
       finalCompany = mergedTask.company || finalCompany
       finalScore = detailLocal.score
@@ -1428,6 +1460,14 @@
         var lowReason = 'detail_score_below_min:' + detailLocal.score + '<' + cfg.minScore
         await reportQueueDetailDone(task, 'low_score', lowReason, false)
         state.status = '详情已读并重评：' + detailLocal.score + ' 分，低于设定 ' + cfg.minScore + ' 分，跳过：' + finalTitle
+        render()
+        return
+      }
+      var detailResumeGate = R.gateReason(mergedTask.resumeFit, cfg)
+      if (detailResumeGate) {
+        await reportQueueDetailDone(task, 'low_resume', detailResumeGate, false)
+        state.status = '简历适配度不足，已跳过：' + finalTitle + '（' + mergedTask.resumeFit.label +
+          (mergedTask.resumeFit.score === null ? '' : ' ' + mergedTask.resumeFit.score) + '）'
         render()
         return
       }
