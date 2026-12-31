@@ -40,7 +40,7 @@
           </div>
         </div>
         <label class="span-2">
-          <span>个人经历摘要（用于匹配与生成招呼语）</span>
+          <span>通用个人摘要（当前子方向没有填写“简历定位摘要”时使用）</span>
           <textarea id="profileSummary" rows="5" placeholder="例如：教育背景、核心技能、代表项目和求职方向。只填写你愿意提供给模型的内容，不要填写联系方式、密码或 Cookie。"></textarea>
         </label>
       </div>
@@ -57,6 +57,14 @@
         <label class="span-2">
           <span>方向名称</span>
           <input id="trackLabel" type="text" placeholder="例如：AI / 数据 / 用户">
+        </label>
+        <label class="span-2">
+          <span>简历版本名称</span>
+          <input id="resumeLabel" type="text" placeholder="例如：数据分析 / 业务分析版">
+        </label>
+        <label class="span-2">
+          <span>当前子方向的简历定位摘要（优先用于 AI 评估与招呼语；留空则使用上面的通用摘要）</span>
+          <textarea id="resumeSummary" rows="4" placeholder="只写这个子方向要放大的证据，例如：数据分析版突出 SQL、Excel、数据清洗、报表和业务结论；不要虚构经历。"></textarea>
         </label>
         <label class="span-2">
           <span>潜在线索词（只决定是否打开详情补全，不直接加方向分）</span>

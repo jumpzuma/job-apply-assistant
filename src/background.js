@@ -266,7 +266,10 @@ async function coordClaim(payload) {
     company: clampText(job.company, 120),
     platform,
     score: Math.max(0, Math.min(100, Math.round(Number(job.score) || 0))),
-    action: clampText(job.action, 30)
+    action: clampText(job.action, 30),
+    trackId: clampText(job.trackId, 40),
+    trackLabel: clampText(job.trackLabel, 100),
+    resumeLabel: clampText(job.resumeLabel, 100)
   }
   await writeCoord(state)
   counts[platform] = used + 1
@@ -433,6 +436,22 @@ function progressSummary(state) {
   return summary
 }
 
+function progressTrackSummary(state) {
+  const summary = {}
+  Object.keys(state.records || {}).forEach((id) => {
+    const record = state.records[id]
+    if (!record) return
+    const platform = String(record.platform || '')
+    const track = String(record.resumeLabel || record.trackLabel || '').trim()
+    const status = String(record.status || 'unknown')
+    if (!platform || !track) return
+    if (!summary[platform]) summary[platform] = {}
+    if (!summary[platform][track]) summary[platform][track] = {}
+    summary[platform][track][status] = (Number(summary[platform][track][status]) || 0) + 1
+  })
+  return summary
+}
+
 async function writeProgress(state) {
   pruneProgress(state)
   const payload = {}
@@ -501,6 +520,9 @@ async function coordSyncProgress(payload) {
         contactName: clampText(identity && identity.contactName, 40),
         conversationId,
         linkedJobId: clicked ? jobId : '',
+        trackId: clicked ? clampText(clicked.trackId, 40) : '',
+        trackLabel: clicked ? clampText(clicked.trackLabel, 100) : '',
+        resumeLabel: clicked ? clampText(clicked.resumeLabel, 100) : '',
         firstObservedAt: now,
         lastObservedAt: now,
         history: []
@@ -519,6 +541,11 @@ async function coordSyncProgress(payload) {
       byConversation[conversationId] = recordKey
     }
     if (clicked) record.linkedJobId = jobId
+    if (clicked) {
+      record.trackId = clampText(clicked.trackId || record.trackId, 40)
+      record.trackLabel = clampText(clicked.trackLabel || record.trackLabel, 100)
+      record.resumeLabel = clampText(clicked.resumeLabel || record.resumeLabel, 100)
+    }
     let event = (record.history || []).find((item) => item.status === status)
     if (!event) {
       event = {
@@ -598,7 +625,13 @@ async function coordSyncProgress(payload) {
 
 async function coordGetProgress() {
   const state = await readProgress()
-  return { ok: true, records: state.records, lastScan: state.lastScan, summary: progressSummary(state) }
+  return {
+    ok: true,
+    records: state.records,
+    lastScan: state.lastScan,
+    summary: progressSummary(state),
+    tracks: progressTrackSummary(state)
+  }
 }
 
 async function progressScanOpenTabs(payload) {
@@ -822,6 +855,9 @@ async function queueAdd(payload) {
       tags: Array.isArray(raw.tags) ? raw.tags.slice(0, 8).map((t) => clampText(t, 40)) : [],
       text: clampText(raw.text, 700),
       url: clampText(raw.url, 1200),
+      trackId: clampText(raw.trackId || track, 40),
+      trackLabel: clampText(raw.trackLabel, 100),
+      resumeLabel: clampText(raw.resumeLabel, 100),
       score: Math.max(0, Math.min(100, Math.round(Number(raw.score) || 0))),
       aiScore: raw.aiScore === undefined ? null : Math.max(0, Math.min(100, Math.round(Number(raw.aiScore) || 0))),
       status: 'pending',

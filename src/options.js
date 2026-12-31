@@ -6,6 +6,8 @@ const $ = (id) => document.getElementById(id)
 let settings = D.normalizeSettings(null)
 
 const TRACK_FIELDS = [
+  'resumeLabel',
+  'resumeSummary',
   'potentialKeywords',
   'mustKeywords',
   'positiveSkills',

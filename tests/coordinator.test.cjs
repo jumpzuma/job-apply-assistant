@@ -506,7 +506,17 @@ test('投递进展独立留存：平台明确状态只升级不回退，空扫�
     type: 'JOB_MATE_COORD_CLAIM',
     payload: {
       dailyLimit: 10,
-      job: { id: 'boss-progress-1', title: '数据分析师', company: '甲科技有限公司', platform: 'boss', score: 80, action: '立即沟通' }
+      job: {
+        id: 'boss-progress-1',
+        title: '数据分析师',
+        company: '甲科技有限公司',
+        platform: 'boss',
+        score: 80,
+        action: '立即沟通',
+        trackId: 'data_analysis',
+        trackLabel: '数据分析 / 业务分析',
+        resumeLabel: '数据分析 / 业务分析版'
+      }
     }
   })
   assert.equal(r.ok, true)
@@ -566,11 +576,16 @@ test('投递进展独立留存：平台明确状态只升级不回退，空扫�
   assert.equal(ledger.ok, true)
   const record = ledger.records['boss-progress-1']
   assert.equal(record.status, 'resume_viewed')
+  assert.equal(record.trackId, 'data_analysis')
+  assert.equal(record.resumeLabel, '数据分析 / 业务分析版')
   assert.equal(record.history.length, 2)
   assert.equal(ledger.summary.boss.resume_viewed, 1)
   assert.equal(ledger.summary.boss.rejected, undefined)
   assert.equal(ledger.summary.boss.interview, undefined)
+  assert.equal(ledger.tracks.boss['数据分析 / 业务分析版'].resume_viewed, 1)
   assert.equal(store['jobMate.coordinator.v2'].processed['boss-progress-1'].status, 'clicked_confirmed')
+  assert.equal(store['jobMate.coordinator.v2'].processed['boss-progress-1'].trackId, 'data_analysis')
+  assert.equal(store['jobMate.coordinator.v2'].processed['boss-progress-1'].resumeLabel, '数据分析 / 业务分析版')
 })
 
 test('旧投递记录缺公司时仍按会话身份写入明确进展，重复扫描复用同一会话', async () => {

@@ -16,7 +16,51 @@
       cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
       salaryMin: 7,
       salaryMax: 15,
+      resumeLabel: '综合探索版（不作为主投简历）',
+      resumeSummary: '',
       greetingTemplate: '您好，看到贵司的{title}，我对数据分析和用户研究方向很感兴趣，愿意结合自己的项目经历进一步沟通，谢谢！'
+    },
+    data_analysis: {
+      label: '数据分析 / 业务分析',
+      potentialKeywords: '数据,分析,运营,商业,经营,报表,指标,销售,库存,广告,增长,BI,Excel,SQL',
+      mustKeywords: '数据分析,业务分析,经营分析,运营分析,商业分析,销售分析,库存分析,市场分析,数据运营,数据专员,BI,商业智能',
+      positiveSkills: 'SQL,Excel,Power BI,Tableau,Python,Pandas,数据清洗,数据可视化,数据报表,数据透视表,指标体系,统计,ACOS,CPC,库存周转,销售报表,A/B测试,AB测试',
+      excludeKeywords: '实习,兼职,日结,临时,外包,驻场,派遣,销售,电话,客服,催收,地推,招生,课程顾问,保险代理,房产中介,主播,直播,数据标注,数据录入,录入员,零基础,导师带教,高提成,纯提成,包就业,副业,变现,训练营,速成班,短视频带货,直播带货,带货主播,微商,代理加盟,拉人头',
+      excludeInJd: '电话销售,地推,陌拜,催收,贷款中介,保险代理,房产经纪,课程顾问,招生专员,直播带货,带货主播,刷单,打字员,日结兼职,纯提成,押金,培训费,报名费,分期学费,培训贷,发展下线,拉人头,代理加盟,承诺收益,轻松月入,零基础可学,包就业,推荐就业',
+      cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
+      salaryMin: 7,
+      salaryMax: 15,
+      resumeLabel: '数据分析 / 业务分析版',
+      resumeSummary: '',
+      greetingTemplate: '您好，看到贵司的{title}，我对数据分析和业务分析方向很感兴趣，愿意结合自己的数据分析与用户研究项目进一步沟通，谢谢！'
+    },
+    user_research: {
+      label: '用户研究 / 内容研究',
+      potentialKeywords: '用户,用研,研究,洞察,访谈,问卷,文本,内容,受众,体验,评论,报告',
+      mustKeywords: '用户研究,用研,用户洞察,用户分析,用户调研,内容研究,文本研究,受众研究,体验研究,可用性研究,访谈研究',
+      positiveSkills: '用户访谈,深度访谈,问卷,可用性测试,LDA,主题模型,情感分析,文本挖掘,内容分析,用户画像,用户旅程,研究报告,Python,数据可视化,样本设计,编码分析',
+      excludeKeywords: '实习,兼职,日结,临时,外包,驻场,派遣,销售,电话,客服,催收,地推,招生,课程顾问,保险代理,房产中介,主播,直播,数据标注,数据录入,录入员,零基础,导师带教,高提成,纯提成,包就业,副业,变现,训练营,速成班,短视频带货,直播带货,带货主播,微商,代理加盟,拉人头',
+      excludeInJd: '电话销售,地推,陌拜,催收,贷款中介,保险代理,房产经纪,课程顾问,招生专员,直播带货,带货主播,刷单,打字员,日结兼职,纯提成,押金,培训费,报名费,分期学费,培训贷,发展下线,拉人头,代理加盟,承诺收益,轻松月入,零基础可学,包就业,推荐就业',
+      cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
+      salaryMin: 6,
+      salaryMax: 14,
+      resumeLabel: '用户研究 / 内容研究版',
+      resumeSummary: '',
+      greetingTemplate: '您好，看到贵司的{title}，我对用户研究和内容研究方向很感兴趣，愿意结合自己的访谈、文本分析与研究报告经历进一步沟通，谢谢！'
+    },
+    ai_ops: {
+      label: 'AI 应用 / 产品运营',
+      potentialKeywords: 'AI,人工智能,大模型,智能体,Agent,提示词,AIGC,工作流,RAG,知识库,模型评测,内容生成,产品,运营',
+      mustKeywords: 'AI产品,AI运营,AI应用,人工智能产品,人工智能运营,大模型产品,大模型运营,智能体产品,智能体运营,AI解决方案,生成式AI应用,提示词运营',
+      positiveSkills: '需求分析,原型,用户研究,场景设计,Prompt,提示词,工作流,RAG,知识库,模型评测,人工评估,产品运营,数据分析,内容策略,Codex,用户反馈,产品文档',
+      excludeKeywords: '实习,兼职,日结,临时,外包,驻场,派遣,销售,电话,客服,催收,地推,招生,课程顾问,保险代理,房产中介,主播,直播,数据标注,数据录入,录入员,零基础,导师带教,高提成,纯提成,包就业,副业,变现,训练营,速成班,短视频带货,直播带货,带货主播,微商,代理加盟,拉人头',
+      excludeInJd: '电话销售,地推,陌拜,催收,贷款中介,保险代理,房产经纪,课程顾问,招生专员,直播带货,带货主播,刷单,打字员,日结兼职,纯提成,押金,培训费,报名费,分期学费,培训贷,发展下线,拉人头,代理加盟,承诺收益,轻松月入,零基础可学,包就业,推荐就业,算法开发,模型训练,深度学习框架',
+      cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
+      salaryMin: 7,
+      salaryMax: 18,
+      resumeLabel: 'AI 应用 / 产品运营版',
+      resumeSummary: '',
+      greetingTemplate: '您好，看到贵司的{title}，我对AI应用与产品运营方向很感兴趣，愿意结合自己的AI工作流、内容生成与用户研究经历进一步沟通，谢谢！'
     },
     culture: {
       label: '文化策划 / 公共文化 / 内容研究',
@@ -28,6 +72,8 @@
       cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
       salaryMin: 6,
       salaryMax: 14,
+      resumeLabel: '文化策划 / 公共文化版',
+      resumeSummary: '',
       greetingTemplate: '您好，看到贵司的{title}，我对文化策划与公共文化方向很感兴趣，愿意结合自己的研究和项目经历进一步沟通，谢谢！'
     },
     content: {
@@ -40,6 +86,8 @@
       cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
       salaryMin: 5,
       salaryMax: 14,
+      resumeLabel: '内容运营 / 内容研究版',
+      resumeSummary: '',
       greetingTemplate: '您好，看到贵司的{title}，我对内容策划与故事编辑方向很感兴趣，愿意结合自己的文本分析和内容研究经历进一步沟通，谢谢！'
     },
     game: {
@@ -52,6 +100,8 @@
       cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
       salaryMin: 6,
       salaryMax: 15,
+      resumeLabel: '游戏叙事 / 历史考据版',
+      resumeSummary: '',
       greetingTemplate: '您好，看到贵司的{title}，我对世界观、叙事策划与历史考据方向很感兴趣，愿意结合自己的设定研究和项目经历进一步沟通，谢谢！'
     }
   }
@@ -98,6 +148,8 @@
     cities: '南京,上海,苏州,杭州,北京,深圳,广州,武汉,成都,西安,合肥,无锡,宁波',
     salaryMin: 0,
     salaryMax: 0,
+    resumeLabel: '',
+    resumeSummary: '',
     greetingTemplate: '您好，看到贵司的{title}，我的经历与该岗位较为相关，期待进一步沟通，谢谢！'
   }
 
@@ -107,6 +159,7 @@
   var DEFAULT_SETTINGS = {
     schemaVersion: 2,
     companyFilterVersion: 2,
+    directionPackVersion: 2,
     activeTrack: 'data',
     platformTracks: {
       boss: 'data',
@@ -221,9 +274,15 @@
         if (!src || typeof src !== 'object') return
         nextTracks[key] = normalizeStoredTrack(key, src, !isSchemaV2)
       })
+      if (Number(stored.directionPackVersion || 1) < 2 && nextTracks.data) {
+        ['data_analysis', 'user_research', 'ai_ops'].forEach(function (key) {
+          if (!nextTracks[key]) nextTracks[key] = clone(DEFAULT_TRACKS[key])
+        })
+      }
       if (Object.keys(nextTracks).length) out.tracks = nextTracks
     }
     out.schemaVersion = 2
+    out.directionPackVersion = 2
 
     if (stored.activeTrack && out.tracks[stored.activeTrack]) out.activeTrack = stored.activeTrack
     var platformKeys = ['boss', 'liepin', '51job', 'zhaopin', 'maimai']

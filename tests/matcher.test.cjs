@@ -7,9 +7,9 @@ const M = require('../src/matcher.js')
 const A = require('../src/adapters.js')
 const Auto = require('../src/autopilot.js')
 
-test('默认配置包含四个求职方向，AI/数据/用户共用一个方向，经营只作辅助', () => {
+test('默认配置保留探索池并新增三个主投子方向，经营只作辅助', () => {
   const s = D.normalizeSettings(null)
-  assert.deepEqual(Object.keys(s.tracks).sort(), ['content', 'culture', 'data', 'game'])
+  assert.deepEqual(Object.keys(s.tracks).sort(), ['ai_ops', 'content', 'culture', 'data', 'data_analysis', 'game', 'user_research'])
   const direction = s.tracks.data.mustKeywords.split(',')
   assert.ok(direction.includes('AI'))
   assert.ok(direction.includes('数据'))
@@ -18,7 +18,59 @@ test('默认配置包含四个求职方向，AI/数据/用户共用一个方向�
   assert.ok(!direction.includes('经营分析'))
   assert.match(s.tracks.data.positiveSkills, /经营/)
   assert.equal(s.tracks.data.label, 'AI / 数据 / 用户')
+  assert.equal(s.tracks.data_analysis.label, '数据分析 / 业务分析')
+  assert.equal(s.tracks.user_research.label, '用户研究 / 内容研究')
+  assert.equal(s.tracks.ai_ops.label, 'AI 应用 / 产品运营')
+  assert.match(s.tracks.data_analysis.resumeLabel, /数据分析/)
+  assert.equal(s.directionPackVersion, 2)
   assert.equal(s.activeTrack, 'data')
+})
+
+test('旧设置只补入三个子方向，不覆盖原词表、简历摘要或平台映射', () => {
+  const migrated = D.normalizeSettings({
+    schemaVersion: 2,
+    directionPackVersion: 1,
+    activeTrack: 'data',
+    profileSummary: '通用摘要',
+    platformTracks: { boss: 'data' },
+    tracks: {
+      data: {
+        label: '我的探索池',
+        mustKeywords: '数据,研究',
+        resumeSummary: '我的综合摘要'
+      }
+    }
+  })
+  assert.equal(migrated.tracks.data.label, '我的探索池')
+  assert.equal(migrated.tracks.data.mustKeywords, '数据,研究')
+  assert.equal(migrated.tracks.data.resumeSummary, '我的综合摘要')
+  assert.equal(migrated.platformTracks.boss, 'data')
+  assert.ok(migrated.tracks.data_analysis)
+  assert.ok(migrated.tracks.user_research)
+  assert.ok(migrated.tracks.ai_ops)
+  assert.equal(migrated.directionPackVersion, 2)
+
+  delete migrated.tracks.user_research
+  const again = D.normalizeSettings(migrated)
+  assert.equal(again.tracks.user_research, undefined)
+})
+
+test('三个主投子方向按岗位身份区分，亚马逊运营需要明确的数据或研究方向证据', () => {
+  const settings = D.normalizeSettings(null)
+  const base = { company: '示例公司', salary: '10-15K', location: '南京', tags: [], text: '' }
+  const dataJob = M.evaluate({ ...base, title: '业务分析专员', tags: ['SQL', '数据报表'] }, settings.tracks.data_analysis)
+  assert.equal(dataJob.directionMatched, true)
+  assert.ok(dataJob.positives.some((line) => line.includes('业务分析')))
+
+  const userJob = M.evaluate({ ...base, title: '用户研究员', text: '负责用户访谈、问卷和用户洞察报告。' }, settings.tracks.user_research)
+  assert.equal(userJob.directionMatched, true)
+  const aiJob = M.evaluate({ ...base, title: 'AI应用运营', text: '负责智能体工作流、提示词和模型评测。' }, settings.tracks.ai_ops)
+  assert.equal(aiJob.directionMatched, true)
+
+  const plainStoreOps = M.evaluate({ ...base, title: '亚马逊运营', text: '负责店铺上架、站内推广和库存备货。' }, settings.tracks.data_analysis)
+  assert.equal(plainStoreOps.directionMatched, false)
+  const dataStoreOps = M.evaluate({ ...base, title: '亚马逊运营', tags: ['数据分析能力'], text: '通过销售报表和库存分析优化运营。' }, settings.tracks.data_analysis)
+  assert.equal(dataStoreOps.directionMatched, true)
 })
 
 test('设置 v2 完全尊重用户删改，并保留自定义新增方向', () => {

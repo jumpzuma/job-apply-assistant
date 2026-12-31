@@ -158,6 +158,11 @@
     return D.trackForPlatform(state.settings, platform ? platform.key : '')
   }
 
+  function profileForTrack(track) {
+    var trackProfile = track && typeof track === 'object' ? String(track.resumeSummary || '').trim() : ''
+    return trackProfile || String(state.settings.profileSummary || '').trim()
+  }
+
   function fillTrackOptions() {
     el.track.textContent = ''
     Object.keys(state.settings.tracks).forEach(function (key) {
@@ -191,7 +196,7 @@
       url: raw.url || '',
       fromDetail: !!raw.fromDetail,
       processed: !!state.processed[raw.id],
-      local: M.evaluate(raw, track, state.settings.profileSummary, {
+      local: M.evaluate(raw, track, profileForTrack(track), {
         staleDays: state.settings.autopilot.zombieDays,
         companyPreferences: state.settings.companyFilters
       }),
@@ -450,7 +455,7 @@
           provider: settings.aiProvider,
           apiKey: settings.aiApiKey,
           model: settings.aiModel,
-          profileSummary: settings.profileSummary,
+          profileSummary: profileForTrack(track),
           track: { label: track.label, mustKeywords: track.mustKeywords },
           jobs: candidates
         }
@@ -1025,7 +1030,7 @@
                   apiKey: state.settings.aiApiKey,
                   model: state.settings.aiModel,
                   maxJobs: 1,
-                  profileSummary: state.settings.profileSummary,
+                  profileSummary: profileForTrack(runTrack),
                   track: { label: runTrack.label, mustKeywords: runTrack.mustKeywords },
                   jobs: [job]
                 }
@@ -1110,7 +1115,10 @@
               company: job.company || '',
               platform: job.platform,
               score: job.local.score,
-              action: control.text
+              action: control.text,
+              trackId: runTrackId,
+              trackLabel: runTrack.label,
+              resumeLabel: runTrack.resumeLabel || ''
             }
           })
           applyCoordinatorState(claim)
@@ -1397,7 +1405,7 @@
       var scoringTrack = config.track && typeof config.track === 'object'
         ? config.track
         : state.settings.tracks[config.activeTrack || currentPlatformTrackId()]
-      var detailLocal = M.evaluate(mergedTask, scoringTrack, state.settings.profileSummary, {
+      var detailLocal = M.evaluate(mergedTask, scoringTrack, profileForTrack(scoringTrack), {
         staleDays: cfg.zombieDays,
         companyPreferences: state.settings.companyFilters
       })
@@ -1432,7 +1440,7 @@
               apiKey: state.settings.aiApiKey,
               model: state.settings.aiModel,
               maxJobs: 1,
-              profileSummary: state.settings.profileSummary,
+              profileSummary: profileForTrack(scoringTrack),
               track: { label: scoringTrack.label, mustKeywords: scoringTrack.mustKeywords },
               jobs: [mergedTask]
             }
@@ -1773,7 +1781,10 @@
             text: job.text,
             url: job.url,
             score: 0,
-            aiScore: null
+            aiScore: null,
+            trackId: runTrackId,
+            trackLabel: runTrack.label,
+            resumeLabel: runTrack.resumeLabel || ''
           })
         })
         if (toQueue.length) {

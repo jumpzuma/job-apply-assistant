@@ -15,7 +15,7 @@ const PLATFORM_NAMES = {
 let settings = D.normalizeSettings(null)
 let coordinatorState = { processed: {}, usedByPlatform: {}, breakers: {}, leases: {} }
 let queueState = { queues: {}, run: { active: false } }
-let progressState = { records: {}, lastScan: {}, summary: {} }
+let progressState = { records: {}, lastScan: {}, summary: {}, tracks: {} }
 let supportedTabs = []
 let selectedTabs = new Set()
 let selectionInitialized = false
@@ -72,7 +72,13 @@ function progressLine(platform) {
     .map((def) => Progress.statusLabel(def.status) + ' ' + Number(counts[def.status]))
   const last = progressState.lastScan && progressState.lastScan[platform]
   const scan = last ? ' · 最近扫描 ' + formatClock(last.at) : ''
-  return parts.length ? '进展：' + parts.join(' · ') + scan : '进展：尚无明确状态' + scan
+  const trackCounts = progressState.tracks && progressState.tracks[platform] ? progressState.tracks[platform] : {}
+  const trackParts = Object.keys(trackCounts).map((label) => {
+    const total = Object.values(trackCounts[label] || {}).reduce((sum, value) => sum + Number(value || 0), 0)
+    return total ? label + ' ' + total : ''
+  }).filter(Boolean).slice(0, 3)
+  const trackText = trackParts.length ? ' · 子方向：' + trackParts.join(' / ') : ''
+  return parts.length ? '进展：' + parts.join(' · ') + trackText + scan : '进展：尚无明确状态' + trackText + scan
 }
 
 function renderPlatforms() {
@@ -169,7 +175,8 @@ async function refresh() {
       progressState = {
         records: progress.records || {},
         lastScan: progress.lastScan || {},
-        summary: progress.summary || {}
+        summary: progress.summary || {},
+        tracks: progress.tracks || {}
       }
     }
     const allTabs = await chrome.tabs.query({})
