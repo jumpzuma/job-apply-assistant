@@ -67,11 +67,11 @@
           <textarea id="resumeSummary" rows="4" placeholder="只写这个子方向要放大的证据，例如：数据分析版突出 SQL、Excel、数据清洗、报表和业务结论；不要虚构经历。"></textarea>
         </label>
         <label>
-          <span>与该方向相关的全职经验年限（可填 0 或 0.5；留空表示不判断）</span>
+          <span>相关全职经验年限（所有方向共用；可填 0 或 0.5，留空表示不判断）</span>
           <input id="resumeYears" type="number" min="0" max="40" step="0.5" placeholder="例如 0.5">
         </label>
         <label>
-          <span>最高学历（用于核对明确学历门槛）</span>
+          <span>最高学历（所有方向共用，用于核对明确学历门槛）</span>
           <select id="resumeDegree">
             <option value="">未填写</option>
             <option value="大专">大专</option>
@@ -81,15 +81,28 @@
           </select>
         </label>
         <label>
-          <span>学历形式（用于核对“统招/全日制”限定）</span>
+          <span>学历形式（所有方向共用，用于核对“统招/全日制”限定）</span>
           <select id="resumeEducationType">
             <option value="">未填写</option>
             <option value="统招全日制">统招全日制</option>
             <option value="非全日制">非全日制</option>
           </select>
         </label>
+        <label>
+          <span>英语等级（所有方向共用，用于区分四级、六级和英语工作交流）</span>
+          <select id="resumeEnglishLevel">
+            <option value="">未填写</option>
+            <option value="CET4">大学英语四级（CET-4）</option>
+            <option value="CET6">大学英语六级（CET-6）</option>
+            <option value="TEM4">英语专业四级（TEM-4）</option>
+            <option value="TEM8">英语专业八级（TEM-8）</option>
+            <option value="IELTS">雅思</option>
+            <option value="TOEFL">托福</option>
+            <option value="OTHER">其他／仅填写实际工作交流证据</option>
+          </select>
+        </label>
         <label class="span-2">
-          <span>真实专业名称或类别（逗号分隔；只有岗位明确限专业时才形成硬门槛）</span>
+          <span>真实专业名称或类别（所有方向共用；逗号分隔）</span>
           <input id="resumeMajors" type="text" placeholder="例如：历史学,文物与博物馆学">
         </label>
         <label class="span-2">
@@ -234,8 +247,13 @@
           <span>自动投递最低简历适配分</span>
           <input id="autoResumeMinScore" type="number" min="0" max="100" step="1">
         </label>
+        <label class="check span-3"><input id="autoPolicySkipAlgorithmRd" type="checkbox"> 算法、机器学习、模型训练等明确研发岗位不自动投（关闭后可尝试）</label>
+        <label class="check span-3"><input id="autoPolicyAllowOpenAiRoles" type="checkbox"> 开放式 AI 应用人才岗位允许进入“可以尝试”</label>
+        <label class="check span-3"><input id="autoPolicyAllowProjectBased" type="checkbox"> 允许远程按量、每周最低工时的项目制岗位进入自动队列</label>
+        <label class="check span-3"><input id="autoPolicyStrictMajorGate" type="checkbox"> 任职要求中明确列出的专业范围作为硬门槛（关闭后只作偏好）</label>
         <div class="hint span-3">默认各平台 150/日，平台之间不共享额度。岗位名/公司或 JD 命中明确排除词、页面出现“已下线/停止招聘/已招满/职位关闭”，以及中度、高度僵尸风险的岗位会直接跳过，不参与投递。BOSS 只使用“立即沟通/继续沟通”，不会点击“投递简历”。</div>
-        <div class="hint span-3">简历适配度只根据当前方向填写的简历定位摘要判断，不会凭空假设你会某项技能。摘要为空时显示“待填简历证据”，自动投递不会因此扣分或拦截；摘要已填写时，明确学历、英语证书或较高年限不符会硬跳过，其余缺口按适配分判断。</div>
+        <div class="hint span-3">简历适配度只根据当前方向填写的简历定位摘要和结构化信息判断。摘要没有写到的技能、证书、学历或年限会显示“先确认”，不会直接判为不符合；专业、学历形式、已验证年限或英语等级与硬条件明确冲突时会跳过。英语四级满足四级门槛，明确要求六级时跳过；“英语作为核心工作语言”只提示确认实际交流能力。</div>
+        <div class="hint span-3">岗位身份与项目制策略目前基于 BOSS 样本验证；其他平台暂不套用这些边界偏好，只使用个人条件、硬门槛和偏好项判断。学历、专业、经验年限和英语在所有方向间共用，修改任一方向并保存即可。</div>
         <div class="hint span-3">这里的数值是扩展本地额度；各招聘平台自身还可能限制每日沟通/投递次数。一旦页面提示“今日沟通人数已达上限”“投递次数已用完”等，扩展会立即停止并熔断该平台，即使本地额度尚未用完也不会继续。</div>
         <div class="hint span-3">“平台默认”只点击平台原生沟通/投递按钮，不额外发消息；“自定义”会在点击后尝试把当前方向填写的招呼语发送到聊天输入框。BOSS 等平台若点击时已自动发出账号默认招呼语，自定义内容可能作为第二条追加消息。找不到输入框时会保留平台投递结果并继续。</div>
       </div>

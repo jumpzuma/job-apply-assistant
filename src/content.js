@@ -97,7 +97,13 @@
     '.jm-fit.exploratory,.jm-fit.gap{border-color:#ead2a6;background:#fff7e7}',
     '.jm-fit.blocked{border-color:#e2b5a9;background:#fff0eb}',
     '.jm-fit.blocked .jm-fit-head span{color:#a13d2b}',
+    '.jm-fit.confirm{border-color:#e5c890;background:#fff8e8}',
+    '.jm-fit.confirm .jm-fit-head span{color:#8a5a06}',
+    '.jm-fit.skip{border-color:#e2b5a9;background:#fff0eb}',
+    '.jm-fit.skip .jm-fit-head span{color:#a13d2b}',
     '.jm-fit .jm-fit-blocker{color:#9b3b2a;font-weight:650}',
+    '.jm-fit .jm-fit-confirm{color:#8a620d;font-weight:650}',
+    '.jm-fit .jm-fit-role{color:#315f8a;font-weight:650}',
     '.jm-fit .jm-fit-risk{color:#8a620d}',
     '.jm-actions{display:flex;align-items:center;gap:8px;margin-top:9px}',
     '.jm-actions .jm-btn{padding:6px 10px;font-size:12px}',
@@ -174,6 +180,27 @@
     return trackProfile || String(state.settings.profileSummary || '').trim()
   }
 
+  function resumeFitOptions(track, platformKey, minScore) {
+    var profile = state.settings.candidateProfile || {}
+    var policies = state.settings.autopilot.jobPolicies || {}
+    function preferGlobal(value, legacy) {
+      return value !== undefined && value !== null && String(value).trim() !== '' ? value : legacy
+    }
+    return {
+      resumeYears: preferGlobal(profile.years, track.resumeYears),
+      resumeMajors: preferGlobal(profile.majors, track.resumeMajors),
+      resumeDegree: preferGlobal(profile.degree, track.resumeDegree),
+      resumeEducationType: preferGlobal(profile.educationType, track.resumeEducationType),
+      resumeEnglishLevel: preferGlobal(profile.englishLevel, track.resumeEnglishLevel),
+      resumeMinScore: minScore,
+      enableRolePolicy: platformKey === 'boss',
+      skipAlgorithmRd: policies.skipAlgorithmRd !== false,
+      allowOpenAiRoles: policies.allowOpenAiRoles !== false,
+      allowProjectBased: policies.allowProjectBased === true,
+      strictMajorGate: policies.strictMajorGate !== false
+    }
+  }
+
   function fillTrackOptions() {
     el.track.textContent = ''
     Object.keys(state.settings.tracks).forEach(function (key) {
@@ -211,19 +238,20 @@
         staleDays: state.settings.autopilot.zombieDays,
         companyPreferences: state.settings.companyFilters
       }),
-      resumeFit: R.evaluate(raw, profileForTrack(track), {
-        resumeYears: track.resumeYears,
-        resumeMajors: track.resumeMajors,
-        resumeDegree: track.resumeDegree,
-        resumeEducationType: track.resumeEducationType
-      }),
+      resumeFit: R.evaluate(raw, profileForTrack(track), resumeFitOptions(
+        track,
+        raw.platform,
+        state.settings.autopilot.resumeMinScore
+      )),
       localGreeting: M.greetingFor(raw, track)
     }
   }
 
   function visibleJobs() {
     if (!state.onlyRecommended) return state.jobs
-    return state.jobs.filter(function (job) { return effectiveScore(job) >= 55 })
+    return state.jobs.filter(function (job) {
+      return effectiveScore(job) >= 55 && R.isRecommended(job.resumeFit)
+    })
   }
 
   function renderJob(job) {
@@ -255,13 +283,17 @@
 
     if (job.resumeFit) {
       var fit = job.resumeFit
-      var fitBox = node('div', 'jm-fit ' + fit.level)
+      var fitBox = node('div', 'jm-fit ' + fit.level + ' ' + (fit.decision || ''))
       var fitHead = node('div', 'jm-fit-head')
       fitHead.appendChild(node('strong', '', '简历适配度'))
-      fitHead.appendChild(node('span', '', fit.score === null ? fit.label : fit.label + ' · ' + fit.score))
+      var fitTitle = fit.decisionLabel || fit.label
+      fitHead.appendChild(node('span', '', fit.score === null ? fitTitle : fitTitle + ' · ' + fit.score))
       fitBox.appendChild(fitHead)
+      if (fit.role && fit.role.key !== 'general') fitBox.appendChild(node('p', 'jm-fit-role', '岗位身份：' + fit.role.label))
+      if (fit.jobForm && fit.jobForm.key !== 'standard') fitBox.appendChild(node('p', 'jm-fit-role', '岗位形式：' + fit.jobForm.label))
       fitBox.appendChild(node('p', '', fit.summary))
       ;(fit.blockers || []).slice(0, 2).forEach(function (reason) { fitBox.appendChild(node('p', 'jm-fit-blocker', '硬性缺口：' + reason)) })
+      ;(fit.unconfirmed || []).slice(0, 2).forEach(function (reason) { fitBox.appendChild(node('p', 'jm-fit-confirm', '先确认：' + reason)) })
       ;(fit.risks || []).slice(0, 2).forEach(function (reason) { fitBox.appendChild(node('p', 'jm-fit-risk', '需核对：' + reason)) })
       card.appendChild(fitBox)
     }
@@ -1446,12 +1478,11 @@
         companyPreferences: state.settings.companyFilters
       })
       mergedTask.local = detailLocal
-      mergedTask.resumeFit = R.evaluate(mergedTask, profileForTrack(scoringTrack), {
-        resumeYears: scoringTrack.resumeYears,
-        resumeMajors: scoringTrack.resumeMajors,
-        resumeDegree: scoringTrack.resumeDegree,
-        resumeEducationType: scoringTrack.resumeEducationType
-      })
+      mergedTask.resumeFit = R.evaluate(
+        mergedTask,
+        profileForTrack(scoringTrack),
+        resumeFitOptions(scoringTrack, mergedTask.platform, cfg.resumeMinScore)
+      )
       finalTitle = mergedTask.title
       finalCompany = mergedTask.company || finalCompany
       finalScore = detailLocal.score

@@ -22,8 +22,84 @@ test('默认配置保留探索池并新增三个主投子方向，经营只作�
   assert.equal(s.tracks.user_research.label, '用户研究 / 内容研究')
   assert.equal(s.tracks.ai_ops.label, 'AI 应用 / 产品运营')
   assert.match(s.tracks.data_analysis.resumeLabel, /数据分析/)
+  assert.equal(s.tracks.data_analysis.resumeEnglishLevel, '')
+  assert.deepEqual(s.candidateProfile, {
+    degree: '',
+    educationType: '',
+    majors: '',
+    years: '',
+    englishLevel: ''
+  })
+  assert.deepEqual(s.autopilot.jobPolicies, {
+    skipAlgorithmRd: true,
+    allowOpenAiRoles: true,
+    allowProjectBased: false,
+    strictMajorGate: true
+  })
+  const withEnglish = D.normalizeSettings({
+    schemaVersion: 2,
+    tracks: { data_analysis: { resumeEnglishLevel: 'CET4' } }
+  })
+  assert.equal(withEnglish.candidateProfile.englishLevel, 'CET4')
   assert.equal(s.directionPackVersion, 2)
   assert.equal(s.activeTrack, 'data')
+})
+
+test('旧方向里的个人条件一次性迁移为全局条件，之后不再被单个方向覆盖', () => {
+  const migrated = D.normalizeSettings({
+    schemaVersion: 2,
+    activeTrack: 'data_analysis',
+    tracks: {
+      data_analysis: {
+        resumeDegree: '硕士',
+        resumeEducationType: '统招全日制',
+        resumeMajors: '文物与博物馆学',
+        resumeYears: '0',
+        resumeEnglishLevel: 'CET4'
+      },
+      user_research: {
+        resumeDegree: '本科',
+        resumeEnglishLevel: 'CET6'
+      }
+    }
+  })
+  assert.deepEqual(migrated.candidateProfile, {
+    degree: '硕士',
+    educationType: '统招全日制',
+    majors: '文物与博物馆学',
+    years: '0',
+    englishLevel: 'CET4'
+  })
+  assert.equal(migrated.tracks.data_analysis.resumeEnglishLevel, '')
+
+  migrated.candidateProfile.englishLevel = 'CET6'
+  const again = D.normalizeSettings(JSON.parse(JSON.stringify(migrated)))
+  assert.equal(again.candidateProfile.englishLevel, 'CET6')
+
+  again.candidateProfile.englishLevel = ''
+  const cleared = D.normalizeSettings(JSON.parse(JSON.stringify(again)))
+  assert.equal(cleared.candidateProfile.englishLevel, '')
+})
+
+test('岗位策略可关闭并保留用户选择', () => {
+  const customized = D.normalizeSettings({
+    autopilot: {
+      jobPolicies: {
+        skipAlgorithmRd: false,
+        allowOpenAiRoles: false,
+        allowProjectBased: true,
+        strictMajorGate: false
+      }
+    }
+  })
+  assert.deepEqual(customized.autopilot.jobPolicies, {
+    skipAlgorithmRd: false,
+    allowOpenAiRoles: false,
+    allowProjectBased: true,
+    strictMajorGate: false
+  })
+  const reopened = D.normalizeSettings(JSON.parse(JSON.stringify(customized)))
+  assert.deepEqual(reopened.autopilot.jobPolicies, customized.autopilot.jobPolicies)
 })
 
 test('旧设置只补入三个子方向，不覆盖原词表、简历摘要或平台映射', () => {

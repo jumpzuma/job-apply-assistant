@@ -22,6 +22,7 @@
       resumeMajors: '',
       resumeDegree: '',
       resumeEducationType: '',
+      resumeEnglishLevel: '',
       greetingTemplate: '您好，看到贵司的{title}，我对数据分析和用户研究方向很感兴趣，愿意结合自己的项目经历进一步沟通，谢谢！'
     },
     data_analysis: {
@@ -40,6 +41,7 @@
       resumeMajors: '',
       resumeDegree: '',
       resumeEducationType: '',
+      resumeEnglishLevel: '',
       greetingTemplate: '您好，看到贵司的{title}，我对数据分析和业务分析方向很感兴趣，愿意结合自己的数据分析与用户研究项目进一步沟通，谢谢！'
     },
     user_research: {
@@ -58,6 +60,7 @@
       resumeMajors: '',
       resumeDegree: '',
       resumeEducationType: '',
+      resumeEnglishLevel: '',
       greetingTemplate: '您好，看到贵司的{title}，我对用户研究和内容研究方向很感兴趣，愿意结合自己的访谈、文本分析与研究报告经历进一步沟通，谢谢！'
     },
     ai_ops: {
@@ -76,6 +79,7 @@
       resumeMajors: '',
       resumeDegree: '',
       resumeEducationType: '',
+      resumeEnglishLevel: '',
       greetingTemplate: '您好，看到贵司的{title}，我对AI应用与产品运营方向很感兴趣，愿意结合自己的AI工作流、内容生成与用户研究经历进一步沟通，谢谢！'
     },
     culture: {
@@ -94,6 +98,7 @@
       resumeMajors: '',
       resumeDegree: '',
       resumeEducationType: '',
+      resumeEnglishLevel: '',
       greetingTemplate: '您好，看到贵司的{title}，我对文化策划与公共文化方向很感兴趣，愿意结合自己的研究和项目经历进一步沟通，谢谢！'
     },
     content: {
@@ -112,6 +117,7 @@
       resumeMajors: '',
       resumeDegree: '',
       resumeEducationType: '',
+      resumeEnglishLevel: '',
       greetingTemplate: '您好，看到贵司的{title}，我对内容策划与故事编辑方向很感兴趣，愿意结合自己的文本分析和内容研究经历进一步沟通，谢谢！'
     },
     game: {
@@ -130,6 +136,7 @@
       resumeMajors: '',
       resumeDegree: '',
       resumeEducationType: '',
+      resumeEnglishLevel: '',
       greetingTemplate: '您好，看到贵司的{title}，我对世界观、叙事策划与历史考据方向很感兴趣，愿意结合自己的设定研究和项目经历进一步沟通，谢谢！'
     }
   }
@@ -182,6 +189,7 @@
     resumeMajors: '',
     resumeDegree: '',
     resumeEducationType: '',
+    resumeEnglishLevel: '',
     greetingTemplate: '您好，看到贵司的{title}，我的经历与该岗位较为相关，期待进一步沟通，谢谢！'
   }
 
@@ -201,6 +209,14 @@
       maimai: 'data'
     },
     profileSummary: DEFAULT_PROFILE,
+    candidateProfileVersion: 1,
+    candidateProfile: {
+      degree: '',
+      educationType: '',
+      majors: '',
+      years: '',
+      englishLevel: ''
+    },
     aiProvider: 'deepseek',
     aiApiKey: '',
     aiModel: 'deepseek-chat',
@@ -236,6 +252,12 @@
       greetingMode: 'platform',
       resumeFitEnabled: true,
       resumeMinScore: 55,
+      jobPolicies: {
+        skipAlgorithmRd: true,
+        allowOpenAiRoles: true,
+        allowProjectBased: false,
+        strictMajorGate: true
+      },
       aiGateEnabled: false,
       aiMinScore: 70,
       aiMaxPerPage: 15
@@ -318,6 +340,46 @@
     out.schemaVersion = 2
     out.directionPackVersion = 2
 
+    var rawCandidateProfile = stored.candidateProfile && typeof stored.candidateProfile === 'object'
+      ? stored.candidateProfile
+      : {}
+    var candidateFields = {
+      degree: 'resumeDegree',
+      educationType: 'resumeEducationType',
+      majors: 'resumeMajors',
+      years: 'resumeYears',
+      englishLevel: 'resumeEnglishLevel'
+    }
+    Object.keys(candidateFields).forEach(function (field) {
+      var explicit = rawCandidateProfile[field]
+      var hasExplicit = explicit !== undefined && explicit !== null && String(explicit).trim() !== ''
+      if (hasExplicit) {
+        out.candidateProfile[field] = String(explicit).trim()
+        return
+      }
+      if (Number(stored.candidateProfileVersion) >= 1) {
+        out.candidateProfile[field] = explicit === undefined || explicit === null ? '' : String(explicit).trim()
+        return
+      }
+      var trackKeys = [stored.activeTrack].concat(Object.keys(out.tracks))
+      for (var i = 0; i < trackKeys.length; i++) {
+        var key = trackKeys[i]
+        var track = key && out.tracks[key]
+        var legacyValue = track && track[candidateFields[field]]
+        if (legacyValue !== undefined && legacyValue !== null && String(legacyValue).trim() !== '') {
+          out.candidateProfile[field] = String(legacyValue).trim()
+          return
+        }
+      }
+      out.candidateProfile[field] = explicit === undefined || explicit === null ? '' : String(explicit).trim()
+    })
+    out.candidateProfileVersion = 1
+    Object.keys(out.tracks).forEach(function (key) {
+      Object.keys(candidateFields).forEach(function (field) {
+        out.tracks[key][candidateFields[field]] = ''
+      })
+    })
+
     if (stored.activeTrack && out.tracks[stored.activeTrack]) out.activeTrack = stored.activeTrack
     var platformKeys = ['boss', 'liepin', '51job', 'zhaopin', 'maimai']
     var storedPlatformTracks = stored.platformTracks && typeof stored.platformTracks === 'object' ? stored.platformTracks : null
@@ -351,6 +413,14 @@
         if (stored.autopilot[field] !== undefined && stored.autopilot[field] !== null) {
           out.autopilot[field] = stored.autopilot[field]
         }
+      })
+    }
+    out.autopilot.jobPolicies = clone(DEFAULT_SETTINGS.autopilot.jobPolicies)
+    if (stored.autopilot && stored.autopilot.jobPolicies && typeof stored.autopilot.jobPolicies === 'object') {
+      Object.keys(out.autopilot.jobPolicies).forEach(function (field) {
+        var value = stored.autopilot.jobPolicies[field]
+        if (value === undefined || value === null) return
+        out.autopilot.jobPolicies[field] = !(value === false || value === 'false' || value === 0 || value === '0')
       })
     }
     var legacyLimit = stored && stored.autopilot && stored.autopilot.dailyLimit

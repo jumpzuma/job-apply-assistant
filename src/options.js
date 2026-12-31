@@ -8,10 +8,6 @@ let settings = D.normalizeSettings(null)
 const TRACK_FIELDS = [
   'resumeLabel',
   'resumeSummary',
-  'resumeYears',
-  'resumeMajors',
-  'resumeDegree',
-  'resumeEducationType',
   'potentialKeywords',
   'mustKeywords',
   'positiveSkills',
@@ -22,6 +18,14 @@ const TRACK_FIELDS = [
   'salaryMax',
   'greetingTemplate'
 ]
+
+const PROFILE_FIELDS = {
+  resumeDegree: 'degree',
+  resumeEducationType: 'educationType',
+  resumeMajors: 'majors',
+  resumeYears: 'years',
+  resumeEnglishLevel: 'englishLevel'
+}
 
 const PLATFORM_TRACK_SELECTS = {
   boss: 'platformTrackBoss',
@@ -72,6 +76,10 @@ function fillTrackForm() {
   TRACK_FIELDS.forEach((field) => {
     $(field).value = track[field] == null ? '' : track[field]
   })
+  Object.keys(PROFILE_FIELDS).forEach((id) => {
+    const value = settings.candidateProfile[PROFILE_FIELDS[id]]
+    $(id).value = value == null ? '' : value
+  })
   $('profileSummary').value = settings.profileSummary || ''
 }
 
@@ -96,6 +104,10 @@ function fillAutoForm() {
   $('autoDelayMax').value = cfg.delayMaxMs
   $('autoResumeGate').checked = cfg.resumeFitEnabled !== false
   $('autoResumeMinScore').value = cfg.resumeMinScore
+  $('autoPolicySkipAlgorithmRd').checked = cfg.jobPolicies.skipAlgorithmRd !== false
+  $('autoPolicyAllowOpenAiRoles').checked = cfg.jobPolicies.allowOpenAiRoles !== false
+  $('autoPolicyAllowProjectBased').checked = cfg.jobPolicies.allowProjectBased === true
+  $('autoPolicyStrictMajorGate').checked = cfg.jobPolicies.strictMajorGate !== false
   $('autoAiGate').checked = cfg.aiGateEnabled !== false
   $('autoAiMinScore').value = cfg.aiMinScore
   $('autoAiMaxPerPage').value = cfg.aiMaxPerPage
@@ -154,6 +166,9 @@ $('saveTrackBtn').addEventListener('click', async () => {
     track.label = $('trackLabel').value.trim() || track.label || '未命名方向'
     TRACK_FIELDS.forEach((field) => {
       track[field] = $(field).value
+    })
+    Object.keys(PROFILE_FIELDS).forEach((id) => {
+      settings.candidateProfile[PROFILE_FIELDS[id]] = $(id).value
     })
     settings.profileSummary = $('profileSummary').value.trim()
     await persist()
@@ -231,6 +246,12 @@ $('saveAutoBtn').addEventListener('click', async () => {
     settings.autopilot.delayMaxMs = $('autoDelayMax').value
     settings.autopilot.resumeFitEnabled = $('autoResumeGate').checked
     settings.autopilot.resumeMinScore = $('autoResumeMinScore').value
+    settings.autopilot.jobPolicies = {
+      skipAlgorithmRd: $('autoPolicySkipAlgorithmRd').checked,
+      allowOpenAiRoles: $('autoPolicyAllowOpenAiRoles').checked,
+      allowProjectBased: $('autoPolicyAllowProjectBased').checked,
+      strictMajorGate: $('autoPolicyStrictMajorGate').checked
+    }
     settings.autopilot.aiGateEnabled = $('autoAiGate').checked
     settings.autopilot.aiMinScore = $('autoAiMinScore').value
     settings.autopilot.aiMaxPerPage = $('autoAiMaxPerPage').value
