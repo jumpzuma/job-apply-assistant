@@ -2,7 +2,12 @@
   'use strict'
 
   var REQUIREMENT_GROUPS = [
-    { key: 'data_analysis', label: '数据分析', pattern: /数据分析|业务分析|经营分析|商业分析/ },
+    {
+      key: 'data_analysis',
+      label: '数据分析',
+      pattern: /数据分析|业务分析|经营分析|商业分析/,
+      evidencePattern: /数据分析|业务分析|经营分析|商业分析|数据清洗|数据建模|主题建模|情感分析|统计分析|用户分析|社会调查|指标体系|规则评分|评估标准|可视化/
+    },
     { key: 'sql', label: 'SQL', pattern: /\b(?:sql|mysql|postgresql)\b/i },
     { key: 'excel', label: 'Excel', pattern: /\bexcel\b|数据透视表/i },
     { key: 'powerbi', label: 'Power BI', pattern: /\bpower\s*bi\b/i },
@@ -10,26 +15,77 @@
     { key: 'python', label: 'Python', pattern: /\bpython\b/i },
     { key: 'pandas', label: 'Pandas', pattern: /\bpandas\b/i },
     { key: 'spss', label: 'SPSS', pattern: /\bspss\b/i },
-    { key: 'data_cleaning', label: '数据清洗', pattern: /数据清洗|数据整理|数据预处理/ },
-    { key: 'visualization', label: '数据可视化', pattern: /数据可视化|可视化|看板|dashboard/i },
-    { key: 'reporting', label: '数据报表', pattern: /数据报表|销售报表|经营报表|指标体系|报表/ },
-    { key: 'text_mining', label: '文本挖掘', pattern: /文本挖掘|文本分析|文本数据/ },
+    {
+      key: 'data_cleaning',
+      label: '数据清洗',
+      pattern: /数据清洗|数据整理|数据预处理/,
+      evidencePattern: /数据清洗|清洗|去重|停用词|数据预处理|格式清洗/
+    },
+    {
+      key: 'visualization',
+      label: '数据可视化',
+      pattern: /数据可视化|可视化|看板|dashboard/i,
+      evidencePattern: /数据可视化|可视化|看板|dashboard|matplotlib|seaborn|wordcloud/i
+    },
+    {
+      key: 'reporting',
+      label: '数据报表',
+      pattern: /数据报表|销售报表|经营报表|指标体系|报表/,
+      evidencePattern: /数据报表|销售报表|经营报表|指标体系|报表|数据透视表|可视化看板|统计表/
+    },
+    {
+      key: 'text_mining',
+      label: '文本挖掘',
+      pattern: /文本挖掘|文本分析|文本数据/,
+      evidencePattern: /文本挖掘|文本分析|文本数据|主题建模|lda|jieba|snownlp|情感分析/i
+    },
     { key: 'topic_model', label: '主题模型', pattern: /\blda\b|主题模型/ },
     { key: 'sentiment', label: '情感分析', pattern: /情感分析/ },
     { key: 'interview', label: '用户访谈', pattern: /用户访谈|深度访谈|访谈/ },
     { key: 'questionnaire', label: '问卷', pattern: /问卷/ },
     { key: 'usability', label: '可用性测试', pattern: /可用性测试|可用性研究/ },
-    { key: 'user_research', label: '用户研究', pattern: /用户研究|用户洞察|用户调研|用研/ },
-    { key: 'content_analysis', label: '内容分析', pattern: /内容分析|内容研究|文本编码/ },
-    { key: 'research_report', label: '研究报告', pattern: /研究报告|研究结论|洞察报告/ },
+    {
+      key: 'user_research',
+      label: '用户研究',
+      pattern: /用户研究|用户洞察|用户调研|用研/,
+      evidencePattern: /用户研究|用户洞察|用户调研|用研|用户分析|社会调查研究|访谈|问卷/
+    },
+    {
+      key: 'content_analysis',
+      label: '内容分析',
+      pattern: /内容分析|内容研究|文本编码/,
+      evidencePattern: /内容分析|内容研究|文本编码|主题建模|文本挖掘|用户需求分析|内容洞察/
+    },
+    {
+      key: 'research_report',
+      label: '研究报告',
+      pattern: /研究报告|研究结论|洞察报告/,
+      evidencePattern: /研究报告|研究结论|洞察报告|报告撰写|需求框架|分析流程|结论/
+    },
     { key: 'amazon_ops', label: '亚马逊运营', pattern: /亚马逊运营|跨境电商运营|店铺运营|listing/i },
     { key: 'ads', label: '广告投放', pattern: /广告投放|站内广告|站内推广|\bcpc\b|\bacos\b/i },
     { key: 'inventory', label: '库存分析', pattern: /库存分析|库存周转|库存管理/ },
     { key: 'english', label: '英语能力', pattern: /英语(?:四级|六级|读写|沟通|能力)|cet-?[46]|雅思|托福/i },
-    { key: 'ai_workflow', label: '智能体工作流', pattern: /智能体|\bagent\b|ai工作流|工作流/ },
+    {
+      key: 'ai_workflow',
+      label: '智能体工作流',
+      pattern: /智能体|\bagent\b|ai工作流|工作流/,
+      evidencePattern: /智能体|\bagent\b|ai工作流|工作流|prompt\s*&\s*workflow|技能规范|插件制作/i
+    },
     { key: 'prompt', label: '提示词', pattern: /提示词|\bprompt\b/i },
     { key: 'rag', label: 'RAG', pattern: /\brag\b|知识库/ },
-    { key: 'evaluation', label: '模型评测', pattern: /模型评测|人工评估|效果评估|评测/ }
+    {
+      key: 'evaluation',
+      label: '模型评测',
+      pattern: /模型评测|人工评估|效果评估|评测/,
+      evidencePattern: /模型评测|人工评估|效果评估|评测|评估标准|rubric|加权评分|阈值门控|正反例|边界测试|回归测试|自动化测试/i
+    },
+    {
+      key: 'statistics',
+      label: '统计分析',
+      pattern: /统计分析|统计建模|定量分析|统计学(?!专业)/,
+      evidencePattern: /统计分析|统计表|spss|lda|主题建模|情感分析|scikit-learn|numpy|问卷|社会调查/i
+    }
   ]
 
   var MAJOR_GROUPS = [
@@ -52,8 +108,10 @@
     return String(value == null ? '' : value).normalize('NFKC').replace(/\s+/g, ' ').trim()
   }
 
-  function matchedGroups(text, groups) {
-    return (groups || REQUIREMENT_GROUPS).filter(function (group) { return group.pattern.test(text) })
+  function matchedGroups(text, groups, evidenceMode) {
+    return (groups || REQUIREMENT_GROUPS).filter(function (group) {
+      return (evidenceMode && group.evidencePattern ? group.evidencePattern : group.pattern).test(text)
+    })
   }
 
   function parseYears(value) {
@@ -213,7 +271,7 @@
 
     var extracted = extractRequirements(job)
     var requirements = extracted.requirements
-    var evidenceGroups = matchedGroups(evidence)
+    var evidenceGroups = matchedGroups(evidence, REQUIREMENT_GROUPS, true)
     var evidenceKeys = {}
     evidenceGroups.forEach(function (group) { evidenceKeys[group.key] = true })
     var evidenceMajors = matchedGroups(normalize(cfg.resumeMajors), MAJOR_GROUPS)

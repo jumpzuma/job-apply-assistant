@@ -155,3 +155,39 @@ test('统招全日制按填写形式判断，优先项与硬门槛不会混淆',
   assert.ok(strict.blockers.some((line) => line.includes('统招全日制')))
   assert.ok(strict.blockers.some((line) => line.includes('3 年')))
 })
+
+test('数据分析按概念证据识别，不要求简历逐字出现“数据分析”', () => {
+  const job = {
+    title: '运营分析专员',
+    text: '【任职要求】本科及以上；具备较强的数据分析能力；能够从数据中发现问题并形成结论。'
+  }
+  const evidence = '完成 5,405 条评论的相似度去重、停用词过滤与格式清洗；使用 LDA 主题建模、SnowNLP 情感分析和 Seaborn 可视化，并沉淀指标定义与分析流程。'
+  const fit = R.evaluate(job, evidence, { resumeDegree: '硕士', resumeYears: 0 })
+  assert.ok(fit.matched.includes('数据分析'))
+  assert.equal(fit.missing.includes('数据分析'), false)
+  assert.equal(fit.blockers.length, 0)
+  assert.ok(['good', 'strong'].includes(fit.level))
+})
+
+test('评测、用户研究和统计能力可由项目方法证据覆盖', () => {
+  const evaluation = R.evaluate({
+    title: 'AI 应用评测',
+    text: '【任职要求】负责模型评测与效果评估。'
+  }, '设计 Rubric、加权评分、阈值门控、正反例、边界测试和回归测试。', { resumeDegree: '硕士' })
+  assert.ok(evaluation.matched.includes('模型评测'))
+  assert.equal(evaluation.blockers.length, 0)
+
+  const research = R.evaluate({
+    title: '用户研究员',
+    text: '【任职要求】负责用户研究与需求洞察。'
+  }, '接受社会调查研究训练，完成用户分析、访谈、问卷、主题建模与需求框架。', { resumeDegree: '硕士' })
+  assert.ok(research.matched.includes('用户研究'))
+  assert.equal(research.missing.includes('用户研究'), false)
+
+  const statistics = R.evaluate({
+    title: '数据分析师',
+    text: '【任职要求】具备统计分析能力，熟悉 SPSS。'
+  }, '使用 SPSS 绘制统计表，并用 Python、NumPy、LDA 和 SnowNLP 完成统计分析。', { resumeDegree: '硕士' })
+  assert.ok(statistics.matched.includes('统计分析'))
+  assert.ok(statistics.matched.includes('SPSS'))
+})

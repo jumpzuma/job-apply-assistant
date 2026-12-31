@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "求职投递助手 · 双模式",
-  "version": "0.9.44",
+  "version": "0.9.45",
   "description": "五平台分方向自动投递与投递进展同步：BOSS直聘、智联招聘可读取当前可见沟通/申请页的明确状态并记录变化；五平台独立额度、硬门槛与熔断继续生效。只读取页面可见 DOM，不读 Cookie，不绕过验证码。",
   "permissions": [
     "storage",

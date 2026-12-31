@@ -4,7 +4,7 @@
 
 **在 BOSS直聘、智联招聘、猎聘、前程无忧和脉脉页面里本地筛岗、降低误投风险，并把“已读、简历已投、约面、不合适”等明确进展留在自己的浏览器里。**
 
-[![Version](https://img.shields.io/badge/version-v0.9.44-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
+[![Version](https://img.shields.io/badge/version-v0.9.45-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
 [![License](https://img.shields.io/badge/license-MIT-16745a?style=flat-square)](LICENSE)
 [![Manifest](https://img.shields.io/badge/manifest-v3-16745a?style=flat-square)](manifest.json)
 [![Privacy](https://img.shields.io/badge/data-local--first-16745a?style=flat-square)](docs/PRIVACY.md)
@@ -70,6 +70,7 @@
 - 能力要求分为“硬条件、核心能力、加分偏好、宽泛素质”。只有“必须、仅限、只接受、要求”等明确强度才进入硬门槛。
 - “优先、加分、更佳、欢迎”等表达只记加分项，不因缺少证据直接跳过。
 - 沟通、学习、责任心、抗压、团队合作等宽泛素质不扣分。
+- 能力按概念与方法证据覆盖，不要求岗位词和简历字面相同。例如主题建模、情感分析、统计、指标与可视化可覆盖“数据分析”；Rubric、加权评分、边界测试和回归测试可覆盖“模型评测”。
 - 专业、最高学历、统招/全日制形式、相关全职年限由设置页结构化填写；未填写时只提示人工核对，不凭猜测硬拦。
 - 只有明确限定专业、学历/学历形式、英语证书或较高年限且实际不符时，才形成硬性缺口。
 - 1–3 年等边界要求只提示风险，不直接当成硬拒绝。
@@ -102,7 +103,7 @@
 
 ### 从 Release 安装
 
-1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.44.zip`。
+1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.45.zip`。
 2. 解压到长期保留的文件夹，例如 `D:\Extensions\job-apply-assistant`。
 3. 在 Edge 打开 `edge://extensions/`，或在 Chrome 打开 `chrome://extensions/`。
 4. 开启“开发人员模式”。
@@ -141,7 +142,7 @@ node --test tests/resume_fit.test.cjs tests/progress.test.cjs tests/matcher.test
 node --test tests/resume_fit.test.cjs tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.test.cjs
 ```
 
-当前共 **98** 项离线测试。
+当前共 **100** 项离线测试。
 
 - [完整使用说明与平台差异](docs/REFERENCE.md)
 - [架构与数据流](docs/ARCHITECTURE.md)
