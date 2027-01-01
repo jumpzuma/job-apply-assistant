@@ -311,6 +311,31 @@ test('销售类岗位会被扣分并提示风险', () => {
   assert.ok(result.warnings.some((x) => x.includes('风险词')))
 })
 
+test('公司名称含销售不会把电商数据岗误判成销售岗', () => {
+  const track = D.normalizeSettings(null).tracks.data
+  const result = M.evaluate({
+    title: '数据专员（电商）(J12711)',
+    company: '上海上药龙虎医药销售有限公司',
+    salary: '8000-12000元',
+    location: '上海·静安区',
+    tags: ['电商数据分析', '电商数据运营'],
+    text: '负责线上经营数据及分析统计、竞品线上经营数据及分析统计。'
+  }, track, '')
+  assert.equal(result.exclusionHits.title.includes('销售'), false)
+  assert.equal(result.warnings.some((x) => x.includes('命中排除词：销售')), false)
+  assert.ok(result.score >= 50, `score=${result.score}`)
+
+  const sales = M.evaluate({
+    title: '销售专员',
+    company: '示例数据科技有限公司',
+    salary: '8000-12000元',
+    location: '上海·静安区',
+    tags: ['销售'],
+    text: '负责客户销售和业绩达成。'
+  }, track, '')
+  assert.ok(sales.exclusionHits.title.includes('销售'))
+})
+
 test('高级岗位和偏高经验要求会降低匹配分', () => {
   const track = D.normalizeSettings(null).tracks.data
   const result = M.evaluate({
@@ -429,6 +454,50 @@ test('自动巡航默认参数保守且可配置', () => {
   assert.equal(custom.autopilot.aiGateEnabled, true)
   assert.equal(custom.autopilot.aiMinScore, 78)
   assert.equal(custom.autopilot.aiMaxPerPage, 25)
+})
+
+test('各平台可以独立设置本地分、简历适配分和 AI 分，未覆盖平台继承全局默认', () => {
+  const settings = D.normalizeSettings({
+    autopilot: {
+      minScore: 55,
+      resumeMinScore: 55,
+      aiMinScore: 70,
+      platformScores: {
+        zhaopin: { minScore: 42, resumeMinScore: 61, aiMinScore: 73 },
+        boss: { minScore: 68 }
+      }
+    }
+  })
+  assert.deepEqual(settings.autopilot.platformScores.zhaopin, {
+    minScore: 42,
+    resumeMinScore: 61,
+    aiMinScore: 73
+  })
+  assert.deepEqual(settings.autopilot.platformScores.boss, { minScore: 68 })
+  assert.deepEqual(D.scoreThresholdsForPlatform(settings, 'zhaopin'), {
+    minScore: 42,
+    resumeMinScore: 61,
+    aiMinScore: 73
+  })
+  assert.deepEqual(D.scoreThresholdsForPlatform(settings, 'boss'), {
+    minScore: 68,
+    resumeMinScore: 55,
+    aiMinScore: 70
+  })
+  assert.deepEqual(D.scoreThresholdsForPlatform(settings, 'liepin'), {
+    minScore: 55,
+    resumeMinScore: 55,
+    aiMinScore: 70
+  })
+
+  const zero = D.normalizeSettings({
+    autopilot: { platformScores: { boss: { minScore: 0, resumeMinScore: 0, aiMinScore: 0 } } }
+  })
+  assert.deepEqual(D.scoreThresholdsForPlatform(zero, 'boss'), {
+    minScore: 0,
+    resumeMinScore: 0,
+    aiMinScore: 0
+  })
 })
 
 test('自动巡航按本地日期统计已点击记录', () => {

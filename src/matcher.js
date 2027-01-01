@@ -275,7 +275,7 @@
     var body = String(job.text || '')
     var titleZone = normalize([title, tags].join(' '))
     var bodyZone = normalize(body)
-    var companyZone = normalize([title, company, tags].join(' '))
+    var roleZone = normalize([title, tags].join(' '))
     // 本地技能命中只看岗位自身文本；候选人摘要只作为可选 AI 精排的参考，不能给每个岗位无差别加分。
     var allZone = normalize([title, company, salaryText, location, tags, body].join(' '))
 
@@ -359,7 +359,7 @@
       warnings.push('标题偏资深或管理（可能为模板文案，仅微幅降分）')
     }
 
-    var titleExcludes = hitKeywords(companyZone, t.excludeKeywords)
+    var titleExcludes = hitKeywords(roleZone, t.excludeKeywords)
     if (titleExcludes.length) {
       score -= 34
       warnings.push('命中排除词：' + titleExcludes.slice(0, 3).join('、'))

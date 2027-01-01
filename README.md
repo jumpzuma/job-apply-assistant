@@ -4,7 +4,7 @@
 
 **在 BOSS直聘、智联招聘、猎聘、前程无忧和脉脉页面里本地筛岗、降低误投风险，并把“已读、简历已投、约面、不合适”等明确进展留在自己的浏览器里。**
 
-[![Version](https://img.shields.io/badge/version-v0.9.46-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
+[![Version](https://img.shields.io/badge/version-v0.9.47-16745a?style=flat-square)](https://github.com/jumpzuma/job-apply-assistant/releases)
 [![License](https://img.shields.io/badge/license-MIT-16745a?style=flat-square)](LICENSE)
 [![Manifest](https://img.shields.io/badge/manifest-v3-16745a?style=flat-square)](manifest.json)
 [![Privacy](https://img.shields.io/badge/data-local--first-16745a?style=flat-square)](docs/PRIVACY.md)
@@ -40,6 +40,7 @@
 | --- | --- |
 | 五平台页面适配 | BOSS直聘、智联招聘、猎聘、前程无忧、脉脉；各平台独立方向、额度和状态 |
 | 本地筛选评分 | 方向、能力、城市、薪资、经验、企业性质与规模、疑似低活跃信号共同参与评分 |
+| 平台独立分数 | 求职投递助手面板直接设置当前平台的本地相关分、简历适配分和 AI 分 |
 | 硬门槛护栏 | 排除词、疑似关闭/长期低活跃岗位、企业筛选不符会在点击前跳过 |
 | 逐岗读取详情 | 智联、猎聘等左右分栏页面只读取当前候选详情，合并 JD 后重新评分 |
 | 自动投递可控运行 | 手动启动、单平台单标签页运行、每日额度、随机间隔、租约、平台熔断 |
@@ -79,6 +80,8 @@
 
 最终结果显示“推荐投递 / 可以尝试 / 先确认条件 / 暂不建议自动投递”。本地筛选分继续表示方向与关键词相关度，简历适配结论不拿它直接相加。自动巡航默认启用资格闸门：硬性不符、待确认、算法研发和项目制岗位不会被自动点击；开放式 AI 应用岗位可以进入自动队列。以上判断只基于你填写的摘要与结构化信息，不是对真实能力的认证。
 
+打开任意招聘平台的右下角“求职投递助手”，可以直接修改当前平台的本地相关分、简历适配分和 AI 分并保存。各平台阈值彼此独立；没有单独保存的平台继续使用扩展设置页中的全局默认值。岗位标题和标签里的销售词仍会排除销售岗，但公司工商名称里的“销售”不会再把数据岗误判成销售。
+
 ## 进展同步能读到什么
 
 当前优先适配 BOSS直聘和智联招聘。扩展只会把当前登录页面上**明确出现**的文字识别为进展：
@@ -105,7 +108,7 @@
 
 ### 从 Release 安装
 
-1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.46.zip`。
+1. 打开 [最新 Release](https://github.com/jumpzuma/job-apply-assistant/releases/latest)，下载 `job-apply-assistant-v0.9.47.zip`。
 2. 解压到长期保留的文件夹，例如 `D:\Extensions\job-apply-assistant`。
 3. 在 Edge 打开 `edge://extensions/`，或在 Chrome 打开 `chrome://extensions/`。
 4. 开启“开发人员模式”。
@@ -144,7 +147,7 @@ node --test tests/resume_fit.test.cjs tests/progress.test.cjs tests/matcher.test
 node --test tests/resume_fit.test.cjs tests/progress.test.cjs tests/matcher.test.cjs tests/coordinator.test.cjs
 ```
 
-当前共 **113** 项离线测试。
+当前共 **115** 项离线测试。
 
 - [完整使用说明与平台差异](docs/REFERENCE.md)
 - [架构与数据流](docs/ARCHITECTURE.md)

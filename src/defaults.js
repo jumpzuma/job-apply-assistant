@@ -258,6 +258,7 @@
         allowProjectBased: false,
         strictMajorGate: true
       },
+      platformScores: {},
       aiGateEnabled: false,
       aiMinScore: 70,
       aiMaxPerPage: 15
@@ -423,6 +424,21 @@
         out.autopilot.jobPolicies[field] = !(value === false || value === 'false' || value === 0 || value === '0')
       })
     }
+    out.autopilot.platformScores = {}
+    if (stored.autopilot && stored.autopilot.platformScores && typeof stored.autopilot.platformScores === 'object') {
+      ['boss', 'liepin', '51job', 'zhaopin', 'maimai'].forEach(function (platform) {
+        var source = stored.autopilot.platformScores[platform]
+        if (!source || typeof source !== 'object') return
+        var override = {}
+        ;['minScore', 'resumeMinScore', 'aiMinScore'].forEach(function (field) {
+          if (source[field] === undefined || source[field] === null || source[field] === '') return
+          var number = Number(source[field])
+          if (!Number.isFinite(number)) return
+          override[field] = Math.max(0, Math.min(100, Math.round(number)))
+        })
+        if (Object.keys(override).length) out.autopilot.platformScores[platform] = override
+      })
+    }
     var legacyLimit = stored && stored.autopilot && stored.autopilot.dailyLimit
     out.autopilot.platformDailyLimits = clone(DEFAULT_SETTINGS.autopilot.platformDailyLimits)
     if (stored && stored.autopilot && stored.autopilot.platformDailyLimits && typeof stored.autopilot.platformDailyLimits === 'object') {
@@ -477,6 +493,24 @@
     return Object.keys(tracks)[0] || 'data'
   }
 
+  function scoreThresholdsForPlatform(settings, platformKey) {
+    var autopilot = settings && settings.autopilot ? settings.autopilot : {}
+    var override = autopilot.platformScores && autopilot.platformScores[platformKey]
+      ? autopilot.platformScores[platformKey]
+      : {}
+    function pick(field, fallback) {
+      var value = override[field] !== undefined && override[field] !== null && override[field] !== ''
+        ? Number(override[field])
+        : Number(fallback)
+      return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback
+    }
+    return {
+      minScore: pick('minScore', autopilot.minScore !== undefined ? autopilot.minScore : 55),
+      resumeMinScore: pick('resumeMinScore', autopilot.resumeMinScore !== undefined ? autopilot.resumeMinScore : 55),
+      aiMinScore: pick('aiMinScore', autopilot.aiMinScore !== undefined ? autopilot.aiMinScore : 70)
+    }
+  }
+
   function saveSettings(settings) {
     var normalized = normalizeSettings(settings)
     var payload = {}
@@ -492,6 +526,7 @@
     DEFAULT_PROFILE: DEFAULT_PROFILE,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     trackForPlatform: trackForPlatform,
+    scoreThresholdsForPlatform: scoreThresholdsForPlatform,
     normalizeSettings: normalizeSettings,
     loadSettings: loadSettings,
     saveSettings: saveSettings

@@ -67,6 +67,14 @@
     '.jm-btn.auto:hover{background:#7f3117}',
     '.jm-btn.auto.running{background:#8a2525;border-color:#8a2525}',
     '.jm-auto-note{font-size:11px;color:#687e74;line-height:1.4}',
+    '.jm-score-box{margin-top:8px;border:1px solid #cbdcd4;border-radius:10px;background:#fff;overflow:hidden}',
+    '.jm-score-title{padding:7px 9px 5px;font-size:12px;font-weight:700;color:#194c3d}',
+    '.jm-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 9px 8px}',
+    '.jm-score-grid label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#5d766c}',
+    '.jm-score-grid input{width:100%;border:1px solid #bfd2c8;border-radius:7px;padding:5px 6px;color:#153b2f;background:#f9fcfb}',
+    '.jm-score-save{grid-column:1 / -1;border:0;border-radius:8px;padding:7px 9px;background:#176d57;color:#fff;font-weight:700;cursor:pointer}',
+    '.jm-score-save:disabled{opacity:.55;cursor:not-allowed}',
+    '.jm-score-hint{grid-column:1 / -1;font-size:10px;color:#6b8177;line-height:1.4}',
     '.jm-link{border:0;background:transparent;color:#0e6a53;padding:7px 2px;cursor:pointer;text-decoration:underline;font-size:12px}',
     '.jm-status{margin-top:10px;padding:8px 10px;border-radius:9px;background:#e8f4ef;color:#174f3d;font-size:12px;line-height:1.5}',
     '.jm-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px}',
@@ -134,6 +142,16 @@
     '      <button class="jm-btn" id="jm-progress" type="button">同步投递进展</button>',
     '      <span class="jm-progress-note">BOSS直聘 / 智联招聘 · 只读当前可见页面</span>',
     '    </div>',
+    '    <div class="jm-score-box" id="jm-scores">',
+    '      <div class="jm-score-title">本平台分数设置</div>',
+    '      <div class="jm-score-grid">',
+    '        <label>本地相关分<input id="jm-scorelocal" type="number" min="0" max="100" step="1"></label>',
+    '        <label>简历适配分<input id="jm-scoreresume" type="number" min="0" max="100" step="1"></label>',
+    '        <label>AI 分数<input id="jm-scoreai" type="number" min="0" max="100" step="1"></label>',
+    '        <button class="jm-score-save" id="jm-scoresave" type="button">保存本平台阈值</button>',
+    '        <div class="jm-score-hint" id="jm-scorehint">只影响当前平台；未保存的其他平台继续使用设置页里的全局默认值。</div>',
+    '      </div>',
+    '    </div>',
     '    <div class="jm-status" id="jm-status">正在读取设置…</div>',
     '    <div class="jm-tools">',
     '      <label class="jm-check"><input type="checkbox" id="jm-only" checked> 仅看待投/可考虑</label>',
@@ -148,7 +166,7 @@
   document.documentElement.appendChild(host)
 
   var el = {}
-  ;['launcher', 'panel', 'close', 'track', 'scan', 'ai', 'auto', 'progress', 'status', 'only', 'copylist', 'settings', 'count', 'list'].forEach(function (name) {
+  ;['launcher', 'panel', 'close', 'track', 'scan', 'ai', 'auto', 'progress', 'scores', 'scorelocal', 'scoreresume', 'scoreai', 'scoresave', 'scorehint', 'status', 'only', 'copylist', 'settings', 'count', 'list'].forEach(function (name) {
     el[name] = shadow.getElementById('jm-' + name)
   })
   el.autonote = shadow.getElementById('jm-autonote')
@@ -173,6 +191,15 @@
   function currentPlatformTrackId() {
     var platform = A.detectPlatform(location.hostname)
     return D.trackForPlatform(state.settings, platform ? platform.key : '')
+  }
+
+  function currentPlatformKey() {
+    var platform = A.detectPlatform(location.hostname)
+    return platform ? platform.key : ''
+  }
+
+  function effectiveAutopilotConfig(platformKey) {
+    return Object.assign({}, state.settings.autopilot, D.scoreThresholdsForPlatform(state.settings, platformKey || ''))
   }
 
   function profileForTrack(track) {
@@ -221,6 +248,7 @@
   }
 
   function evaluateJob(raw, track) {
+    var scoreThresholds = D.scoreThresholdsForPlatform(state.settings, raw.platform || '')
     return {
       id: raw.id,
       platform: raw.platform,
@@ -241,7 +269,7 @@
       resumeFit: R.evaluate(raw, profileForTrack(track), resumeFitOptions(
         track,
         raw.platform,
-        state.settings.autopilot.resumeMinScore
+        scoreThresholds.resumeMinScore
       )),
       localGreeting: M.greetingFor(raw, track)
     }
@@ -249,8 +277,9 @@
 
   function visibleJobs() {
     if (!state.onlyRecommended) return state.jobs
+    var thresholds = D.scoreThresholdsForPlatform(state.settings, currentPlatformKey())
     return state.jobs.filter(function (job) {
-      return effectiveScore(job) >= 55 && R.isRecommended(job.resumeFit)
+      return effectiveScore(job) >= thresholds.minScore && R.isRecommended(job.resumeFit)
     })
   }
 
@@ -358,6 +387,32 @@
     return card
   }
 
+  function syncScoreFields(force) {
+    var platform = A.detectPlatform(location.hostname)
+    var platformKey = platform ? platform.key : ''
+    var limits = D.scoreThresholdsForPlatform(state.settings, platformKey)
+    var active = shadow.activeElement
+    var editing = active === el.scorelocal || active === el.scoreresume || active === el.scoreai
+    if (force || !editing) {
+      el.scorelocal.value = limits.minScore
+      el.scoreresume.value = limits.resumeMinScore
+      el.scoreai.value = limits.aiMinScore
+    }
+    var disabled = state.busy || state.autoRunning || state.aiBusy
+    el.scorelocal.disabled = disabled
+    el.scoreresume.disabled = disabled
+    el.scoreai.disabled = disabled
+    el.scoresave.disabled = disabled
+    if (!platform) {
+      el.scorehint.textContent = '当前页面不在支持的招聘平台内，分数设置不会保存。'
+      return
+    }
+    var override = state.settings.autopilot.platformScores && state.settings.autopilot.platformScores[platformKey]
+    el.scorehint.textContent = override
+      ? platform.name + '已独立设置；修改后点击保存，只影响本平台。'
+      : platform.name + '当前沿用全局默认；保存后只覆盖本平台。'
+  }
+
   function renderStatus() {
     el.status.textContent = state.status
     el.ai.disabled = state.aiBusy || state.busy
@@ -374,16 +429,17 @@
     var hasAiKey = !!String(state.settings.aiApiKey || '').trim()
     el.ai.style.display = hasAiKey ? '' : 'none'
     el.ai.textContent = state.aiBusy ? 'AI评估中…' : 'AI精排'
-    var cfg = state.settings.autopilot
+    var cfg = effectiveAutopilotConfig(platformKey)
     var platformLimit = Number(cfg.platformDailyLimits[platformKey]) || 150
     var platformUsed = Number(state.usedByPlatform[platformKey]) || 0
     var aiModeText = cfg.aiGateEnabled
       ? (hasAiKey ? 'AI闸门≥' + cfg.aiMinScore : 'AI未配置Key→本地规则')
       : '纯本地规则'
     var greetingModeText = cfg.greetingMode === 'custom' ? '自定义追加' : '平台默认'
+    syncScoreFields(false)
     el.autonote.textContent = breaker
       ? '本平台今日已熔断：' + (breaker.reason || '风控提示') + '；请在扩展弹窗手动解除'
-      : '本平台今日 ' + platformUsed + '/' + platformLimit + ' · ≥' + cfg.minScore + '分 · ' + cfg.maxPages + '页 · ' +
+      : '本平台今日 ' + platformUsed + '/' + platformLimit + ' · 本地≥' + cfg.minScore + ' · 简历≥' + cfg.resumeMinScore + ' · ' + cfg.maxPages + '页 · ' +
         (cfg.delayMinMs / 1000) + '–' + (cfg.delayMaxMs / 1000) + '秒 · ' + aiModeText + ' · 话术:' + greetingModeText + ' · 僵尸>' + cfg.zombieDays + '天'
   }
 
@@ -394,13 +450,18 @@
     el.only.checked = state.onlyRecommended
 
     var shown = visibleJobs()
-    var recommended = state.jobs.filter(function (job) { return effectiveScore(job) >= 55 }).length
-    el.count.textContent = state.jobs.length ? ('共 ' + state.jobs.length + ' 个岗位，当前显示 ' + shown.length + ' 个；≥55 分 ' + recommended + ' 个') : ''
+    var thresholds = D.scoreThresholdsForPlatform(state.settings, currentPlatformKey())
+    var recommended = state.jobs.filter(function (job) {
+      return effectiveScore(job) >= thresholds.minScore && R.isRecommended(job.resumeFit)
+    }).length
+    el.count.textContent = state.jobs.length
+      ? ('共 ' + state.jobs.length + ' 个岗位，当前显示 ' + shown.length + ' 个；本地≥' + thresholds.minScore + '、简历≥' + thresholds.resumeMinScore + ' 可投 ' + recommended + ' 个')
+      : ''
     el.list.textContent = ''
 
     if (!shown.length) {
       var text = state.jobs.length
-        ? '当前筛选下没有达到 55 分的岗位。取消“仅看待投/可考虑”可查看全部岗位和扣分原因。'
+        ? '当前筛选下没有达到本平台阈值的岗位。取消“仅看待投/可考虑”可查看全部岗位和扣分原因。'
         : '还没有扫描结果。请在职位列表页手动加载完成后点击“扫描当前页”。'
       el.list.appendChild(node('div', 'jm-empty', text))
       return
@@ -822,6 +883,7 @@
       return
     }
     var platformKey = currentPlatform.key
+    cfg = effectiveAutopilotConfig(platformKey)
     var platformFlow = Auto.getPlatformFlow(currentPlatform)
     var platformLimit = Number(cfg.platformDailyLimits[platformKey]) || 150
     var hasAiKey = !!String(state.settings.aiApiKey || '').trim()
@@ -837,6 +899,7 @@
       '投递方向：' + runTrack.label + '（本轮锁定，运行中不可切换）',
       currentPlatform.name + ' 每日最多点击：' + platformLimit + ' 个（各平台独立计数，其他平台不受影响）',
       '最低本地分：' + cfg.minScore,
+      '最低简历适配分：' + cfg.resumeMinScore,
       '统一投递规则：先硬跳过明确排除词、僵尸风险和已关闭岗位；通过后本地总分 ≥ ' + cfg.minScore + ' 就投递',
       '自动投递话术：' + greetingModeText +
         (greetingMode === 'custom' ? '；部分平台若已自动发送账号默认招呼语，自定义内容可能作为第二条追加消息' : ''),
@@ -1675,7 +1738,7 @@
     }
     var platform = currentPage.platform
     var platformKey = platform.key
-    var cfg = state.settings.autopilot
+    var cfg = effectiveAutopilotConfig(platformKey)
     var runTrackId = currentPlatformTrackId()
     var runTrack = JSON.parse(JSON.stringify(state.settings.tracks[runTrackId]))
     var platformLimit = Number(cfg.platformDailyLimits[platformKey]) || 150
@@ -1690,6 +1753,7 @@
       '平台：' + platform.name,
       '投递方向：' + runTrack.label + '（本轮锁定，运行中不可切换）',
       '采集范围：最多 ' + cfg.maxPages + ' 页；详情重评后最低本地分 ≥ ' + cfg.minScore,
+      '简历资格：最低适配分 ≥ ' + cfg.resumeMinScore + '；待确认条件、硬性不符和当前岗位策略不通过时不会自动投递',
       '详情投递：' + platform.name + ' 每日本平台上限 ' + platformLimit + '；点击间隔 ' + (cfg.delayMinMs / 1000) + '–' + (cfg.delayMaxMs / 1000) + ' 秒',
       'AI 闸门：' + (aiGateActive ? '开启，AI≥' + cfg.aiMinScore : (cfg.aiGateEnabled ? '无 Key 降级本地' : '关闭')),
       '',
@@ -2049,6 +2113,45 @@
     state.status = '已切换 ' + (platform ? platform.name : '当前平台') + ' 投递方向：' +
       state.settings.tracks[el.track.value].label + '。其他平台方向不受影响。'
     render()
+  })
+  el.scoresave.addEventListener('click', async function () {
+    if (state.busy || state.autoRunning || state.aiBusy) {
+      state.status = '当前正在扫描、自动巡航或 AI 评估，结束运行后再修改本平台分数。'
+      renderStatus()
+      return
+    }
+    var platform = A.detectPlatform(location.hostname)
+    if (!platform) {
+      state.status = '当前页面不在支持的招聘平台内，无法保存平台分数。'
+      renderStatus()
+      return
+    }
+    function readScore(input, label) {
+      var raw = String(input.value == null ? '' : input.value).trim()
+      var value = Number(raw)
+      if (raw === '' || !Number.isFinite(value)) throw new Error(label + '必须是 0–100 的整数')
+      value = Math.round(value)
+      if (value < 0 || value > 100) throw new Error(label + '必须在 0–100 之间')
+      return value
+    }
+    try {
+      var next = {
+        minScore: readScore(el.scorelocal, '本地相关分'),
+        resumeMinScore: readScore(el.scoreresume, '简历适配分'),
+        aiMinScore: readScore(el.scoreai, 'AI 分数')
+      }
+      if (!state.settings.autopilot.platformScores) state.settings.autopilot.platformScores = {}
+      state.settings.autopilot.platformScores[platform.key] = next
+      state.settings = await D.saveSettings(state.settings)
+      recomputeJobs(state.runTrackId || undefined)
+      state.status = '已保存' + platform.name + '独立阈值：本地≥' + next.minScore + '，简历适配≥' +
+        next.resumeMinScore + '，AI≥' + next.aiMinScore + '。其他平台不受影响。'
+      render()
+      syncScoreFields(true)
+    } catch (error) {
+      state.status = '保存本平台分数失败：' + (error && error.message ? error.message : error)
+      renderStatus()
+    }
   })
   el.settings.addEventListener('click', function () {
     try {
